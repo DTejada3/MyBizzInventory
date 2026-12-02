@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b4a5c">
+<meta name="theme-color" content="#1E1B4B">
+<script>
+  /* Look chosen on this device (Settings > Appearance): Modern Royal Glow by default, or Classic. Set before the page draws. */
+  (function () {
+    var t = 'royal';
+    try { if (window.localStorage.getItem('mybizz_theme') === 'classic') t = 'classic'; } catch (e) {}
+    document.documentElement.classList.add('theme-' + t);
+    if (t === 'classic') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b4a5c');
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="brand/mybizz-icon.svg">
 <title>MyBizz IMS</title>
 <base target="_top">
@@ -16,10 +25,19 @@
   tailwind.config = {
     theme: {
       extend: {
-        colors: {
-          brand: { 50: '#e8f7f8', 100: '#c6ecef', 200: '#93dbe1', 500: '#0f9aa8', 600: '#0c8592', 700: '#0a6b76', 800: '#0a5660', 900: '#0b4a5c' },
-          ink: '#17333a'
-        },
+        /* The shades the screens use come from CSS variables (see THEMES below), so one class on <html> switches
+           between Classic and Modern Royal Glow. Invoices use plain CSS and stay white in both. */
+        colors: (function () {
+          var v = function (name) { return 'rgb(var(--c-' + name + ') / <alpha-value>)'; };
+          var fam = function (f, shades) { var o = {}; shades.forEach(function (s) { o[s] = v(f + '-' + s); }); return o; };
+          var tints = [50, 100, 200, 700, 800, 900];
+          return {
+            brand: fam('brand', [50, 100, 200, 500, 600, 700, 800, 900]), ink: v('ink'),
+            slate: fam('slate', [50, 100, 200, 300, 400, 500, 600, 700, 900]),
+            rose: fam('rose', tints), amber: fam('amber', tints), emerald: fam('emerald', tints), green: fam('green', tints), sky: fam('sky', tints),
+            violet: fam('violet', [50, 800])
+          };
+        })(),
         fontFamily: { sans: ['Inter', 'system-ui', 'Segoe UI', 'Arial', 'sans-serif'] }
       }
     }
@@ -28,34 +46,85 @@
 <style type="text/tailwindcss">
   @layer components {
     .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed; }
-    .btn-primary { @apply bg-brand-100 text-brand-900 ring-1 ring-inset ring-brand-500/60 hover:bg-[#b4e6e9] active:bg-brand-200; }
-    .btn-secondary { @apply bg-slate-100 text-ink ring-1 ring-inset ring-slate-300 hover:bg-slate-200; }
-    .btn-ghost { @apply bg-slate-100/80 text-slate-700 hover:bg-slate-200; }
-    .btn-danger { @apply bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200 hover:bg-rose-100; }
+    /* colours come from the theme variables (THEMES below); layout stays here, and utility classes still win */
+    .btn-primary { background: var(--bp-bg); color: var(--bp-fg); box-shadow: var(--bp-shadow); }
+    .btn-primary:hover { background: var(--bp-hover); }
+    .btn-primary:active { background: var(--bp-active); }
+    .btn-secondary { background: var(--bs-bg); color: var(--bs-fg); box-shadow: inset 0 0 0 1px var(--bs-ring); }
+    .btn-secondary:hover { background: var(--bs-hover); }
+    .btn-ghost { background: var(--bgh-bg); color: var(--bgh-fg); box-shadow: var(--bgh-ring); }
+    .btn-ghost:hover { background: var(--bgh-hover); }
+    .btn-danger { background: var(--bd-bg); color: var(--bd-fg); box-shadow: inset 0 0 0 1px var(--bd-ring); }
+    .btn-danger:hover { background: var(--bd-hover); }
     .btn-sm { @apply px-2.5 py-1.5 text-xs; }
-    .input { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100; }
-    .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
-    .card { @apply rounded-xl border border-slate-200/90 bg-white shadow-sm; }
-    .card-h { @apply flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3; }
-    .card-t { @apply text-sm font-semibold text-ink; }
-    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; }
-    .nav-btn { @apply rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap; }
-    .nav-btn.active { @apply bg-brand-100 text-brand-900; }
-    .seg { @apply flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold text-slate-600; }
-    .seg.active { @apply bg-brand-100 text-brand-900 shadow; }
-    .th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+    .input { @apply block w-full rounded-lg border px-3 py-2 text-sm focus:outline-none; background: var(--in-bg); border-color: var(--in-border); color: var(--in-fg); }
+    .input::placeholder { color: var(--in-ph); }
+    .input:focus { border-color: var(--in-focus); box-shadow: 0 0 0 2px var(--in-ring); }
+    .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide; color: var(--label-fg); }
+    .card { @apply rounded-xl border; background: var(--card-bg); border-color: var(--card-border); box-shadow: var(--card-shadow); }
+    .card-h { @apply flex items-center justify-between gap-3 border-b px-4 py-3; border-color: var(--card-h-border); }
+    .card-t { @apply text-sm font-semibold; color: var(--card-t); }
+    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; border: var(--badge-bw) solid transparent; }
+    .nav-btn { @apply rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap; background: var(--nav-bg); color: var(--nav-fg); }
+    .nav-btn:hover { background: var(--nav-hover); color: var(--nav-hover-fg); }
+    .nav-btn.active { background: var(--nav-on-bg); color: var(--nav-on-fg); box-shadow: var(--nav-on-shadow); }
+    .seg { @apply flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold; color: var(--seg-fg); }
+    .seg.active { background: var(--nav-on-bg); color: var(--nav-on-fg); box-shadow: var(--seg-on-shadow); }
+    .th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide; color: var(--th-fg); }
     .td { @apply px-3 py-2 text-sm; }
   }
 </style>
 <style>
+  /* ===== THEMES: Classic (the original look) and Modern Royal Glow (the default). Chosen per device in Settings > Appearance.
+     --c-* are the Tailwind shades the screens use ("r g b"); the rest feed the button, input, card and nav styles. ===== */
+  html.theme-classic {
+    --c-brand-50: 232 247 248; --c-brand-100: 198 236 239; --c-brand-200: 147 219 225; --c-brand-500: 15 154 168; --c-brand-600: 12 133 146; --c-brand-700: 10 107 118; --c-brand-800: 10 86 96; --c-brand-900: 11 74 92; --c-ink: 23 51 58; --c-slate-50: 248 250 252; --c-slate-100: 241 245 249; --c-slate-200: 226 232 240; --c-slate-300: 203 213 225; --c-slate-400: 148 163 184; --c-slate-500: 100 116 139; --c-slate-600: 71 85 105; --c-slate-700: 51 65 85; --c-slate-900: 15 23 42; --c-rose-50: 255 241 242; --c-rose-100: 255 228 230; --c-rose-200: 254 205 211; --c-rose-700: 190 18 60; --c-rose-800: 159 18 57; --c-rose-900: 136 19 55; --c-amber-50: 255 251 235; --c-amber-100: 254 243 199; --c-amber-200: 253 230 138; --c-amber-700: 180 83 9; --c-amber-800: 146 64 14; --c-amber-900: 120 53 15; --c-emerald-50: 236 253 245; --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208; --c-emerald-700: 4 120 87; --c-emerald-800: 6 95 70; --c-emerald-900: 6 78 59; --c-green-50: 240 253 244; --c-green-100: 220 252 231; --c-green-200: 187 247 208; --c-green-700: 21 128 61; --c-green-800: 22 101 52; --c-green-900: 20 83 45; --c-sky-50: 240 249 255; --c-sky-100: 224 242 254; --c-sky-200: 186 230 253; --c-sky-700: 3 105 161; --c-sky-800: 7 89 133; --c-sky-900: 12 74 110; --c-violet-50: 245 243 255; --c-violet-800: 91 33 182;
+    --bp-bg: #c6ecef; --bp-fg: #0b4a5c; --bp-shadow: inset 0 0 0 1px rgba(15,154,168,.6); --bp-hover: #b4e6e9; --bp-active: #93dbe1;
+    --bs-bg: #f1f5f9; --bs-fg: #17333a; --bs-ring: #cbd5e1; --bs-hover: #e2e8f0;
+    --bgh-bg: rgba(241,245,249,.8); --bgh-fg: #334155; --bgh-ring: none; --bgh-hover: #e2e8f0;
+    --bd-bg: #fff1f2; --bd-fg: #9f1239; --bd-ring: #fecdd3; --bd-hover: #ffe4e6;
+    --in-bg: #fff; --in-border: #cbd5e1; --in-fg: #17333a; --in-ph: #94a3b8; --in-focus: #0f9aa8; --in-ring: #c6ecef;
+    --label-fg: #64748b; --th-fg: #64748b;
+    --card-bg: #fff; --card-border: rgba(226,232,240,.9); --card-shadow: 0 1px 2px 0 rgba(0,0,0,.05); --card-h-border: #f1f5f9; --card-t: #17333a;
+    --badge-bw: 0px;
+    --nav-bg: #f8fafc; --nav-fg: #334155; --nav-hover: #f1f5f9; --nav-hover-fg: #334155;
+    --nav-on-bg: #c6ecef; --nav-on-fg: #0b4a5c; --nav-on-shadow: none; --seg-fg: #475569; --seg-on-shadow: 0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1);
+    --bnav-bg: #fff; --bnav-border: #e2e8f0; --bnav-shadow: 0 -6px 14px -8px rgba(23,51,58,.25);
+  }
+  html.theme-royal {
+    color-scheme: dark; scrollbar-color: #4a44a6 #1E1B4B;
+    --c-brand-50: 47 42 122; --c-brand-100: 59 53 150; --c-brand-200: 79 70 229; --c-brand-500: 99 102 241; --c-brand-600: 124 58 237; --c-brand-700: 165 180 252; --c-brand-800: 199 210 254; --c-brand-900: 224 231 255; --c-ink: 255 255 255; --c-slate-50: 43 39 102; --c-slate-100: 50 45 117; --c-slate-200: 61 55 144; --c-slate-300: 74 68 166; --c-slate-400: 165 168 224; --c-slate-500: 199 210 254; --c-slate-600: 199 210 254; --c-slate-700: 224 231 255; --c-slate-900: 11 10 36; --c-rose-50: 62 37 90; --c-rose-100: 74 38 90; --c-rose-200: 120 45 91; --c-rose-700: 253 164 175; --c-rose-800: 253 164 175; --c-rose-900: 254 205 211; --c-amber-50: 62 48 80; --c-amber-100: 74 56 75; --c-amber-200: 120 83 58; --c-amber-700: 252 211 77; --c-amber-800: 252 211 77; --c-amber-900: 253 230 138; --c-emerald-50: 35 51 94; --c-emerald-100: 33 60 96; --c-emerald-200: 29 94 105; --c-emerald-700: 110 231 183; --c-emerald-800: 110 231 183; --c-emerald-900: 167 243 208; --c-green-50: 35 51 94; --c-green-100: 33 60 96; --c-green-200: 29 94 105; --c-green-700: 110 231 183; --c-green-800: 110 231 183; --c-green-900: 167 243 208; --c-sky-50: 34 49 106; --c-sky-100: 33 57 115; --c-sky-200: 28 86 147; --c-sky-700: 125 211 252; --c-sky-800: 125 211 252; --c-sky-900: 186 230 253; --c-violet-50: 49 40 108; --c-violet-800: 196 181 253;
+    --bp-bg: linear-gradient(90deg, #6366f1, #9333ea); --bp-fg: #fff; --bp-shadow: 0 4px 6px -1px rgba(30,27,75,.5), 0 2px 4px -2px rgba(30,27,75,.5);
+    --bp-hover: linear-gradient(90deg, #818cf8, #a855f7); --bp-active: linear-gradient(90deg, #4f46e5, #7e22ce);
+    --bs-bg: #2f2a7a; --bs-fg: #eef2ff; --bs-ring: rgba(99,102,241,.5); --bs-hover: #3b3596;
+    --bgh-bg: rgba(255,255,255,.05); --bgh-fg: #e0e7ff; --bgh-ring: inset 0 0 0 1px rgba(67,56,202,.6); --bgh-hover: rgba(255,255,255,.1);
+    --bd-bg: rgba(244,63,94,.15); --bd-fg: #fda4af; --bd-ring: rgba(244,63,94,.4); --bd-hover: rgba(244,63,94,.25);
+    --in-bg: rgba(30,27,75,.8); --in-border: #4f46e5; --in-fg: #fff; --in-ph: rgba(165,180,252,.5); --in-focus: #a855f7; --in-ring: rgba(168,85,247,.7);
+    --label-fg: #c7d2fe; --th-fg: #c7d2fe;
+    --card-bg: #252159; --card-border: rgba(67,56,202,.6); --card-shadow: 0 10px 15px -3px rgba(30,27,75,.5), 0 4px 6px -4px rgba(30,27,75,.5);
+    --card-h-border: rgba(67,56,202,.5); --card-t: #fff;
+    --badge-bw: 1px;
+    --nav-bg: transparent; --nav-fg: #c7d2fe; --nav-hover: rgba(255,255,255,.1); --nav-hover-fg: #fff;
+    --nav-on-bg: linear-gradient(90deg, #6366f1, #9333ea); --nav-on-fg: #fff; --nav-on-shadow: 0 4px 6px -1px rgba(30,27,75,.5);
+    --seg-fg: #c7d2fe; --seg-on-shadow: 0 1px 3px 0 rgba(0,0,0,.25);
+    --bnav-bg: #1E1B4B; --bnav-border: rgba(67,56,202,.6); --bnav-shadow: 0 -8px 16px -8px rgba(11,10,36,.7);
+  }
   body { -webkit-tap-highlight-color: transparent; }
+  html.theme-royal body { background: #1E1B4B; }
+  #boot { color: #64748b; }
+  html.theme-royal #boot { color: #c7d2fe; }
   input[type=number]::-webkit-inner-spin-button { opacity: 1; }
   body.api-loading { overflow: hidden; }
   #loading-overlay { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; background: rgba(23,51,58,.44); cursor: wait; touch-action: none; }
   #loading-overlay[hidden] { display: none; }
   #loading-overlay .loading-panel { display: flex; align-items: center; gap: 12px; padding: 16px 22px; background: white; border-radius: 16px; box-shadow: 0 18px 48px rgba(23,51,58,.24); font-size: 14px; font-weight: 600; }
   #loading-overlay .spin { width: 24px; height: 24px; color: #0f858e; }
+  html.theme-royal #loading-overlay { background: rgba(11,10,36,.6); }
+  html.theme-royal #loading-overlay .loading-panel { background: #252159; color: #fff; border: 1px solid rgba(67,56,202,.6); box-shadow: 0 18px 40px rgba(11,10,36,.55); }
+  html.theme-royal #loading-overlay .spin { color: #a78bfa; }
   #of-all[aria-pressed="true"] { color: #0a5660; background: #e7f8f9; border-color: #b2e2e6; }
+  html.theme-royal #of-all[aria-pressed="true"] { color: #fff; background: linear-gradient(90deg, #6366f1, #9333ea); border-color: transparent; }
+  /* summary tiles, Classic */
   .card.tile {
     --tile-fill: #f5f8fb;
     --tile-border: #dce5ee;
@@ -76,18 +145,69 @@
     border-color: var(--tile-accent);
     box-shadow: inset 0 0 0 1px var(--tile-accent);
   }
+  /* summary tiles, Royal Glow: opaque surface with a 3px gradient edge on top; the selected tile becomes the accent gradient */
+  html.theme-royal .card.tile {
+    --tile-fill: #252159; --tile-border: rgba(67,56,202,.6); --tile-emphasis: #2e2a74; --tile-accent: #ffffff;
+    --tile-edge: linear-gradient(90deg, rgba(129,140,248,.55), rgba(192,132,252,.55));
+    background: var(--tile-edge) top / 100% 3px no-repeat, var(--tile-fill);
+  }
+  html.theme-royal .card.tile[data-tone="teal"] { --tile-accent: #c7d2fe; --tile-edge: linear-gradient(90deg, #6366f1, #9333ea); }
+  html.theme-royal .card.tile[data-tone="green"] { --tile-accent: #6ee7b7; --tile-edge: linear-gradient(90deg, #34d399, #2dd4bf); }
+  html.theme-royal .card.tile[data-tone="amber"] { --tile-accent: #fcd34d; --tile-edge: linear-gradient(90deg, #fbbf24, #f97316); }
+  html.theme-royal .card.tile[data-tone="rose"] { --tile-accent: #fda4af; --tile-edge: linear-gradient(90deg, #fb7185, #e11d48); }
+  html.theme-royal .card.tile[data-tone="blue"] { --tile-accent: #7dd3fc; --tile-edge: linear-gradient(90deg, #38bdf8, #6366f1); }
+  html.theme-royal button.card.tile:hover, html.theme-royal .card.tile[data-current="true"] { background: var(--tile-edge) top / 100% 3px no-repeat, var(--tile-emphasis); }
+  html.theme-royal .card.tile[aria-pressed="true"] { background: linear-gradient(90deg, #6366f1, #9333ea); border-color: rgba(196,181,253,.6); box-shadow: var(--card-shadow); color: #fff; }
+  html.theme-royal .card.tile[aria-pressed="true"] .tile-value, html.theme-royal .card.tile[aria-pressed="true"] [class*="text-"] { color: #fff; }
+  /* status pills, Royal Glow: tinted fill, light text, subtle border */
+  html.theme-royal :is(.badge, .pill)[class*="bg-rose"] { background: rgba(244,63,94,.2); color: #fda4af; border-color: rgba(244,63,94,.4); }
+  html.theme-royal :is(.badge, .pill)[class*="bg-amber"] { background: rgba(245,158,11,.2); color: #fcd34d; border-color: rgba(245,158,11,.4); }
+  html.theme-royal :is(.badge, .pill):is([class*="bg-emerald"], [class*="bg-green"]) { background: rgba(16,185,129,.2); color: #6ee7b7; border-color: rgba(16,185,129,.4); }
+  html.theme-royal :is(.badge, .pill)[class*="bg-sky"] { background: rgba(14,165,233,.2); color: #7dd3fc; border-color: rgba(14,165,233,.4); }
+  html.theme-royal :is(.badge, .pill)[class*="bg-violet"] { background: rgba(139,92,246,.2); color: #c4b5fd; border-color: rgba(139,92,246,.4); }
+  html.theme-royal :is(.badge, .pill)[class*="bg-brand"] { background: rgba(99,102,241,.22); color: #c7d2fe; border-color: rgba(99,102,241,.5); }
+  html.theme-royal :is(.badge, .pill)[class*="bg-slate"] { background: rgba(165,180,252,.1); color: #c7d2fe; border-color: rgba(129,140,248,.35); }
+  html.theme-royal .badge.pay-over { background: rgba(14,165,233,.2); color: #7dd3fc; border-color: rgba(14,165,233,.4); }
+  html.theme-royal .badge.pay-refunded { background: rgba(139,92,246,.2); color: #c4b5fd; border-color: rgba(139,92,246,.4); }
+  html.theme-royal .pill { border-radius: 9999px; padding-left: .625rem; padding-right: .625rem; }
+  html.theme-royal .text-rose-600 { color: #fda4af; }
   :is(.btn, .nav-btn, .seg, button.tile):focus-visible { outline: 2px solid #0a6b76; outline-offset: 2px; }
+  html.theme-royal :is(.btn, .nav-btn, .seg, button.tile):focus-visible { outline-color: #a78bfa; }
+  /* shell pieces whose markup keeps the Classic classes */
+  html.theme-royal .app-header { background: #1E1B4B; border-color: rgba(55,48,163,.7); }
+  html.theme-royal .modal-panel { background: #252159; border: 1px solid rgba(67,56,202,.6); box-shadow: 0 25px 50px -12px rgba(11,10,36,.7); }
+  html.theme-royal .banner.bg-amber-500 { background: #3e3050; color: #fde68a; border-bottom: 1px solid #78533a; }
+  html.theme-royal .banner.bg-rose-600 { background: #3e255a; color: #fecdd3; border-bottom: 1px solid #782d5b; }
+  html.theme-royal .on-tint { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  html.theme-royal .on-tint:hover { background: rgba(255,255,255,.2); }
+  .toast-ok { background: #17333a; }
+  html.theme-royal .toast-ok { background: #3b3596; border: 1px solid rgba(129,140,248,.4); }
+  html.theme-royal .wm-bizz { background: linear-gradient(90deg, #a5b4fc, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* theme picker in Settings */
+  .theme-opt { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border); cursor: pointer; text-align: left; }
+  .theme-opt[aria-checked="true"] { border-color: transparent; box-shadow: 0 0 0 2px #8b5cf6; }
+  html.theme-classic .theme-opt[aria-checked="true"] { box-shadow: 0 0 0 2px #0f9aa8; }
+  .theme-swatch { display: grid; grid-template-columns: 1fr 1fr; width: 56px; height: 40px; flex: none; overflow: hidden; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  /* phones: the section tabs become a bar fixed to the bottom of the screen (both themes) */
+  @media (max-width: 767px) {
+    .mobile-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bnav-bg); border-top: 1px solid var(--bnav-border);
+      padding: .4rem max(.5rem, env(safe-area-inset-right)) calc(.4rem + env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+      box-shadow: var(--bnav-shadow); }
+    body .shell-foot { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    body.has-bnav #toast-root { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none !important; } }
   .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .7s linear infinite; display: inline-block; }
   @keyframes sp { to { transform: rotate(360deg); } }
   #app, #view, .card, .m-body, .m-foot { min-width: 0; }
-  .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+  .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .modal-overlay { inset: auto 0 auto; top: var(--modal-top, 0px); height: var(--modal-height, 100dvh); }
   .modal-panel { max-height: 100%; min-width: 0; }
   .invoice-capture { position: fixed; top: 0; left: -12000px; width: max-content; background: white; }
   .funds-chart { display: block; width: 100%; }
   .funds-chart.hidden { display: none; }
   .funds-method[aria-pressed="false"] { background: #fff; color: #475569; border-style: dashed; }
+  html.theme-royal .funds-method[aria-pressed="false"] { background: transparent; color: #a5a8e0; }
   .funds-method[aria-pressed="false"] .funds-swatch { opacity: .4; }
   @media (max-width: 639px) {
     #view { padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); }
@@ -142,6 +262,8 @@
   body.locked [data-w] { opacity: .45; pointer-events: none; }
   .md h3 { font-size: 14px; font-weight: 700; color: #17333a; margin: 16px 0 4px; }
   .md p { font-size: 13.5px; line-height: 1.6; color: #475569; margin: 0 0 8px; }
+  html.theme-royal .md h3 { color: #fff; }
+  html.theme-royal .md p { color: #c7d2fe; }
   #print-root { display: none; }
   @media print {
     body.printing > *:not(#print-root) { display: none !important; }
@@ -154,12 +276,12 @@
 </head>
 <body class="bg-[#f3f7f8] font-sans text-ink antialiased">
 <div id="loading-overlay" tabindex="-1" hidden><div class="loading-panel" role="status"><span class="spin" aria-hidden="true"></span>Loading…</div></div>
-<div id="app"><div id="boot" style="padding:48px 16px;text-align:center;color:#64748b;font:14px Arial,sans-serif">Loading…</div></div>
+<div id="app"><div id="boot" style="padding:48px 16px;text-align:center;font:14px Arial,sans-serif">Loading…</div></div>
 <script>
   window.addEventListener('error', function (e) {
     var b = document.getElementById('boot');
     if (!b) return;
-    b.style.color = '#be123c';
+    b.style.color = document.documentElement.classList.contains('theme-royal') ? '#fda4af' : '#be123c';
     b.textContent = 'The app could not start: ' + (e.message || 'script error') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + '. Re-paste index.html into the Apps Script project and deploy a new version.';
   });
 </script>
@@ -257,6 +379,40 @@ const LS = {
   set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
 };
+/** Look of the app on this device: 'royal' (Modern Royal Glow, the default) or 'classic'. The head script applies it before the page draws. */
+const Theme = {
+  KEY: 'mybizz_theme',
+  current() { return document.documentElement.classList.contains('theme-classic') ? 'classic' : 'royal'; },
+  set(t) {
+    t = t === 'classic' ? 'classic' : 'royal';
+    const root = document.documentElement;
+    root.classList.remove('theme-classic', 'theme-royal');
+    root.classList.add('theme-' + t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'classic' ? '#0b4a5c' : '#1E1B4B');
+    LS.set(this.KEY, t);
+  }
+};
+const THEME_CHOICES = [
+  ['royal', 'Modern Royal Glow', 'Deep royal blue with indigo-to-purple highlights.', '#1E1B4B', 'linear-gradient(135deg, #6366f1, #9333ea)'],
+  ['classic', 'Classic', 'The original light look with teal accents.', '#f3f7f8', '#0f9aa8']
+];
+const appearanceCard = () => `<section class="card mb-4" id="appearance"><div class="card-h"><h2 class="card-t">Appearance</h2><span class="text-xs text-slate-500">This device</span></div>
+  <div class="grid gap-3 p-4 sm:grid-cols-2" role="radiogroup" aria-label="Theme">${THEME_CHOICES.map(([k, name, sub, base, accent]) => `
+    <button type="button" class="theme-opt" role="radio" aria-checked="${Theme.current() === k}" data-theme-opt="${k}">
+      <span class="theme-swatch" aria-hidden="true"><span style="background:${base}"></span><span style="background:${accent}"></span></span>
+      <span class="min-w-0"><span class="block text-sm font-semibold">${name}</span><span class="block text-xs text-slate-500">${sub}</span></span>
+    </button>`).join('')}</div>
+  <p class="px-4 pb-4 text-xs text-slate-500">Saved on this browser and device. Printed invoices and PNG downloads always stay white.</p></section>`;
+function bindAppearance(root) {
+  const opts = $$('[data-theme-opt]', root);
+  opts.forEach(b => b.onclick = () => {
+    if (Theme.current() === b.dataset.themeOpt) return;
+    Theme.set(b.dataset.themeOpt);
+    opts.forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    toast(`${THEME_CHOICES.find(c => c[0] === b.dataset.themeOpt)[1]} theme on`);
+  });
+}
 
 /* =====================================================================
  * SESSION + STATE
@@ -347,7 +503,7 @@ const initials = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => 
 
 function toast(msg, type = 'ok') {
   const el = document.createElement('div');
-  const tone = type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-600' : 'bg-ink';
+  const tone = type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-600' : 'toast-ok';
   el.className = `pointer-events-auto max-w-md rounded-lg ${tone} px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-opacity`;
   el.textContent = msg;
   $('#toast-root').appendChild(el);
@@ -550,7 +706,7 @@ function payBadge(o) {
   const cancelled = o.orderStatus === 'Cancelled' ? '<span class="badge bg-slate-100 text-slate-600">Cancelled</span>' : '';
   if (cancelled && !['Overpaid', 'Refunded'].includes(status)) return cancelled;
   const t = { Paid: 'bg-emerald-100 text-emerald-800', Partial: 'bg-amber-100 text-amber-800', Unpaid: 'bg-rose-100 text-rose-700',
-    Overpaid: 'bg-amber-100 text-amber-900', Refunded: 'bg-sky-100 text-sky-800' }[status] || 'bg-slate-100 text-slate-600';
+    Overpaid: 'pay-over bg-amber-100 text-amber-900', Refunded: 'pay-refunded bg-sky-100 text-sky-800' }[status] || 'bg-slate-100 text-slate-600';
   return `${cancelled} <span class="badge ${t}">${h(paymentLabel(status))}</span>`;
 }
 const variantName = p => p.variation ? p.variation : '';
@@ -564,7 +720,7 @@ function brandIcon(px) {
     <path d="M0 402C110 350 190 358 256 392C330 430 420 418 512 366V400A112 112 0 0 1 400 512H112A112 112 0 0 1 0 400Z" fill="#14a3a6"/>
     <path d="M0 402C110 350 190 358 256 392C330 430 420 418 512 366" fill="none" stroke="#fff" stroke-width="14"/></svg>`;
 }
-const brandWordmark = () => '<span class="text-brand-900">My</span><span class="text-brand-500">Bizz</span> <span class="font-semibold text-slate-400">IMS</span>';
+const brandWordmark = () => '<span class="text-brand-900">My</span><span class="wm-bizz text-brand-500">Bizz</span> <span class="font-semibold text-slate-400">IMS</span>';
 
 /* =====================================================================
  * APP SHELL + ROUTING
@@ -630,10 +786,10 @@ function renderSubBanner() {
     : `Your ${h(s.planName)} plan ends <b>${dayWords(s.daysLeft)}</b> (${fmtDate(s.expiryDate)}). Renew before then to keep taking orders.`)
     + (pending ? ` <b>Your payment (ref. ${h(req.referenceNo)}) is being verified.</b> We extend your plan as soon as it is approved.`
        : rejected ? ` <b>Your last payment proof was rejected${req.reviewNote ? ': ' + h(req.reviewNote) : ''}.</b> Please send valid proof again.` : '');
-  box.innerHTML = `<div class="${ended ? 'bg-rose-600' : 'bg-amber-500'} text-white">
+  box.innerHTML = `<div class="banner ${ended ? 'bg-rose-600' : 'bg-amber-500'} text-white">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm">
       <span class="flex-1">${msg}</span>
-      <button class="btn btn-sm bg-white ${ended ? 'text-rose-700' : 'text-amber-800'} hover:bg-white/90" id="sub-renew">${pending ? 'View payment status' : 'Renew / Pay'}</button>
+      <button class="on-tint btn btn-sm bg-white ${ended ? 'text-rose-700' : 'text-amber-800'} hover:bg-white/90" id="sub-renew">${pending ? 'View payment status' : 'Renew / Pay'}</button>
     </div></div>`;
   $('#sub-renew').onclick = openRenewal;
 }
@@ -725,7 +881,7 @@ function openRenewal() {
         ? 'Your payment is being verified. We extend your plan as soon as it is approved: no need to pay again.'
         : last.status === 'Rejected' ? `Your last payment proof was rejected${last.reviewNote ? ': ' + h(last.reviewNote) : '.'} You can send valid proof below.`
         : `Your last payment was approved${last.reviewedAt ? ' on ' + fmtDate(last.reviewedAt) : ''}.`}</div>
-      <div class="mt-1 divide-y divide-black/5">${list.slice(0, 3).map(line).join('')}</div></div>`;
+      <div class="mt-1 divide-y divide-white/10">${list.slice(0, 3).map(line).join('')}</div></div>`;
   };
   drawPlans(); drawStatus();
   if (Session.imp) { $('[data-send]', m.el).disabled = true; $('[data-send]', m.el).title = 'Admins record payments with Renew in the Admin dashboard.'; }
@@ -800,8 +956,8 @@ function renderShell() {
   $('#app').innerHTML = `
     ${Session.imp ? `<div class="bg-violet-700 text-white"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
       <span class="flex-1">Admin view: you are inside <b>${h(u.businessName)}</b> (${h(u.email)}) as ${h(Session.imp.by)}. Changes you make are saved to this store.</span>
-      <button class="btn btn-sm bg-white text-violet-800 hover:bg-white/90" id="imp-exit">Exit to Admin</button></div></div>` : ''}
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <button class="on-tint btn btn-sm bg-white text-violet-800 hover:bg-white/90" id="imp-exit">Exit to Admin</button></div></div>` : ''}
+    <header class="app-header sticky top-0 z-30 border-b border-slate-200 bg-white/95">
       <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
         ${isAdmin ? `<div class="h-9 w-9 shrink-0">${brandIcon(36)}</div>` : `<div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500 text-sm font-bold text-white">${h(initials(name))}</div>`}
         <div class="min-w-0">
@@ -812,13 +968,14 @@ function renderShell() {
         <span id="sub-chip" class="hidden ml-auto" role="button" tabindex="0" title="Your subscription"></span>
         <button class="btn btn-ghost btn-sm ${isAdmin ? 'ml-auto' : ''}" id="logout">${Session.imp ? 'Exit store' : 'Log out'}</button>
       </div>
-      <nav class="mobile-nav flex gap-1 overflow-x-auto px-3 pb-2 md:hidden">${nav}</nav>
     </header>
+    <nav class="mobile-nav flex gap-1 overflow-x-auto md:hidden" aria-label="Sections">${nav}</nav>
     <div id="sub-banner"></div>
     ${isAdmin ? '<div id="renewal-alert" aria-live="polite"></div>' : ''}
     <main id="view" class="mx-auto max-w-7xl p-4 pb-16"></main>
-    <footer class="pb-6 text-center text-xs text-slate-400">${h(CONFIG.APP_NAME)} · <button class="hover:underline" id="terms-link">Terms & Conditions</button></footer>`;
+    <footer class="shell-foot pb-6 text-center text-xs text-slate-400">${h(CONFIG.APP_NAME)} · <button class="hover:underline" id="terms-link">Terms & Conditions</button></footer>`;
   $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
+  document.body.classList.add('has-bnav');
   const ie = $('#imp-exit'); if (ie) ie.onclick = () => exitImpersonation();
   $('#logout').onclick = () => {
     if (Session.imp) return exitImpersonation();
@@ -842,9 +999,9 @@ function setRenewalBadge(n) {
   S.pendingRenewals = n;
   $$('[data-badge="renewals"]').forEach(b => { b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', !n); });
   const box = $('#renewal-alert'); if (!box) return;
-  box.innerHTML = n && S.view !== 'renewals' ? `<div class="bg-amber-500 text-white"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm">
+  box.innerHTML = n && S.view !== 'renewals' ? `<div class="banner bg-amber-500 text-white"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm">
       <span class="flex-1"><b>${plural(n, 'renewal payment')}</b> ${n === 1 ? 'is' : 'are'} waiting for verification. Check the receipt, then approve to extend the store.</span>
-      <button class="btn btn-sm bg-white text-amber-800 hover:bg-white/90" id="renewal-alert-go">Review now</button></div></div>` : '';
+      <button class="on-tint btn btn-sm bg-white text-amber-800 hover:bg-white/90" id="renewal-alert-go">Review now</button></div></div>` : '';
   const bt = $('#renewal-alert-go'); if (bt) bt.onclick = () => go('renewals');
   if (n > was && S.renewalWatchStarted) toast(`New renewal payment to verify (${n} waiting).`, 'warn');
 }
@@ -880,6 +1037,7 @@ function go(view, fromHistory) {
  * ===================================================================== */
 function renderLogin(msg) {
   Nav.stop();
+  document.body.classList.remove('has-bnav');
   const cfg = S.publicCfg || {}, canRegister = cfg.allowRegistration !== false && cfg.setUp !== false;
   $('#app').innerHTML = `
   <div class="flex min-h-screen items-center justify-center p-4">
@@ -1245,7 +1403,7 @@ function receiptGallery(orderId, bundle) {
     $('.m-title', m.el).textContent = `Receipts · ${o.invoiceNo}`;
     if (!list.length) { m.body.innerHTML = '<p class="p-6 text-center text-sm text-slate-600">This order has no receipts yet. Upload a screenshot to start the gallery.</p>'; return; }
     m.body.innerHTML = `<p class="mb-3 text-sm text-slate-600">${plural(list.length, 'receipt')} for <b>${h(o.minerName)}</b>, oldest first. Open a receipt to view the full-size image. Download saves a copy on this device, in the image save folder chosen in Settings.</p>
-      <ol class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.map((r, i) => `<li class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white" data-rc="${i}">
+      <ol class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.map((r, i) => `<li class="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50" data-rc="${i}">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2 text-sm">
           <span class="flex flex-wrap items-center gap-1"><span class="badge ${RECEIPT_TONES[r.type] || RECEIPT_TONES.Payment}">${h(r.type)}</span>${r.label && r.label !== r.type ? `<span class="text-xs text-slate-500">${h(r.label)}</span>` : ''}</span>
           <b class="${r.type === 'Refund' ? 'text-sky-800' : 'text-emerald-700'}">${r.amount === null || r.amount === undefined ? '' : (r.type === 'Refund' ? '−' : '') + money(r.amount)}</b></div>
@@ -1303,7 +1461,7 @@ function renderPickList() {
     return;
   }
   box.innerHTML = shown.slice(0, 80).map(p => `
-    <button data-add="${h(p.sku)}" class="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-2 text-left hover:border-brand-500 hover:bg-brand-50/50">
+    <button data-add="${h(p.sku)}" class="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2 text-left hover:border-brand-500 hover:bg-brand-50">
       ${variantThumb(p, 'h-11 w-11')}
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-semibold">${h(p.name)}</span>
@@ -1509,7 +1667,7 @@ function renderOverdueAlert() {
   const balance = late.reduce((sum, o) => sum + num(o.balance), 0), partial = late.filter(o => o.paymentStatus === 'Partial').length;
   box.innerHTML = `<div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
     <span class="min-w-0 flex-1"><b>${plural(late.length, 'overdue order')}</b> · ${money(balance)} to collect (${late.length - partial} unpaid, ${partial} partly paid).</span>
-    <button class="btn btn-sm bg-white text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100" id="o-alert-go">View overdue orders</button></div>`;
+    <button class="on-tint btn btn-sm bg-white text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100" id="o-alert-go">View overdue orders</button></div>`;
   $('#o-alert-go', box).onclick = () => openOrdersTile('overdue', '', '');
 }
 /** Opens Orders on a tile (overdue, shipping…) for a date range ('' = all dates). */
@@ -1940,7 +2098,7 @@ function renderOrderTiles(all) {
       <div class="text-xs font-semibold uppercase tracking-wide text-slate-600">${label}</div>
       <div class="tile-value mt-0.5 text-2xl font-bold">${list.length}</div>
       <div class="truncate text-xs text-slate-600">${sub}</div>
-      ${detail ? `<div class="mt-1.5 space-y-0.5 border-t border-black/5 pt-1.5 text-[11px] leading-4 text-slate-600">${detail}</div>` : ''}</button>`;
+      ${detail ? `<div class="mt-1.5 space-y-0.5 border-t border-white/10 pt-1.5 text-[11px] leading-4 text-slate-600">${detail}</div>` : ''}</button>`;
   }).join('');
 }
 function renderOrderList() {
@@ -2056,7 +2214,7 @@ const fulfillmentOf = o => FULFILLMENT_LABELS.includes(o.fulfillmentStatus) ? o.
 function fulfillmentControl(o) {
   if (o.orderStatus === 'Cancelled') return '<span class="badge bg-slate-100 text-slate-700">Cancelled</span>';
   const status = fulfillmentOf(o), tone = status === 'Delivered' ? 'bg-emerald-50 text-emerald-800' : status === 'In-Transit' ? 'bg-sky-50 text-sky-800' : 'bg-slate-50 text-slate-700';
-  return `<select class="w-32 rounded-md border border-slate-200 px-2 py-1.5 text-xs font-semibold ${tone}" aria-label="Status for ${h(o.invoiceNo)}"
+  return `<select class="pill w-32 rounded-md border border-slate-200 px-2 py-1.5 text-xs font-semibold ${tone}" aria-label="Status for ${h(o.invoiceNo)}"
     data-w data-fulfillment="${h(o.orderId)}" ${S.sub && S.sub.locked ? 'disabled' : ''}>${FULFILLMENT_LABELS.map(value =>
       `<option ${value === status ? 'selected' : ''}>${value}</option>`).join('')}</select>`;
 }
@@ -2444,7 +2602,7 @@ function orderEditor(parent, b) {
     const box = $('#oe-res', body), q = ed.q.trim().toLowerCase(), inOrder = new Set(ed.items.map(i => i.sku));
     if (!q) { box.innerHTML = ''; return; }
     const hits = S.products.filter(p => p.status === 'Active' && maxFor(p.sku) > 0 && !inOrder.has(p.sku) && [p.name, p.variation, p.sku].join(' ').toLowerCase().includes(q)).slice(0, 8);
-    box.innerHTML = hits.length ? hits.map(p => `<button type="button" data-add="${h(p.sku)}" class="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 text-left text-sm hover:border-brand-500">
+    box.innerHTML = hits.length ? hits.map(p => `<button type="button" data-add="${h(p.sku)}" class="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-left text-sm hover:border-brand-500">
         ${variantThumb(p, 'h-9 w-9')}
         <span class="min-w-0 flex-1 truncate"><b>${h(p.name)}</b> <span class="text-slate-500">${h(p.variation || '')} · ${h(p.sku)}</span></span>
         <span class="text-xs text-slate-500">${money(p.price)} · ${maxFor(p.sku)} available</span></button>`).join('')
@@ -2973,9 +3131,12 @@ function financeDateLabel({ from, to }) {
   if (!to) return 'From ' + fmtDate(from);
   return from === to ? fmtDate(from) : fmtDate(from) + ' – ' + fmtDate(to);
 }
-function paintFundsChart(canvas, rows, width, pixelRatio, caption = '') {
+function paintFundsChart(canvas, rows, width, pixelRatio, caption = '', onDark = false) {
   const ctx = canvas.getContext('2d');
   if (!ctx || !rows.length) return false;
+  /* on screen the chart sits on the dark card; the PNG export stays white for sharing and printing */
+  const C = onDark ? { bg: '#252159', ink: '#ffffff', sub: '#c7d2fe', track: '#2f2a7a', zero: '#6366f1', chip: '#1E1B4B' }
+    : { bg: '#ffffff', ink: '#17333a', sub: '#475569', track: '#edf3f6', zero: '#aebec8', chip: '#f8fafc' };
   const padding = width < 450 ? 8 : 16, barHeight = 28, rowHeight = 42;
   const top = caption ? 70 : 5, height = top + rows.length * rowHeight + 6;
   const scale = Math.min(pixelRatio, 8192 / Math.max(width, height), Math.sqrt(12000000 / (width * height)));
@@ -2983,16 +3144,16 @@ function paintFundsChart(canvas, rows, width, pixelRatio, caption = '') {
   canvas.height = Math.ceil(height * scale);
   canvas.style.height = height + 'px';
   ctx.scale(scale, scale);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, width, height);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   if (caption) {
-    ctx.fillStyle = '#17333a';
+    ctx.fillStyle = C.ink;
     ctx.font = '700 22px system-ui, sans-serif';
     ctx.fillText('Funds Received by Payment Method', padding, 25, width - padding * 2);
     ctx.font = '14px system-ui, sans-serif';
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = C.sub;
     ctx.fillText(caption, padding, 49, width - padding * 2);
   }
   const left = Math.min(180, Math.round(width * (width < 450 ? .34 : .26))), right = width - padding;
@@ -3014,16 +3175,16 @@ function paintFundsChart(canvas, rows, width, pixelRatio, caption = '') {
     const color = paymentMethodColor(row.key), end = coordinate(row.amount), size = Math.abs(zero - end), start = Math.min(zero, end);
     ctx.font = width < 450 ? '600 11px system-ui, sans-serif' : '600 13px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#17333a';
+    ctx.fillStyle = C.ink;
     let label = row.method;
     if (ctx.measureText(label).width > labelWidth) {
       while (label.length > 1 && ctx.measureText(label + '…').width > labelWidth) label = label.slice(0, -1);
       label += '…';
     }
     ctx.fillText(label, padding, middle, labelWidth);
-    rect(left, y, track, barHeight, '#edf3f6');
+    rect(left, y, track, barHeight, C.track);
     if (min < 0 && max > 0) {
-      ctx.fillStyle = '#aebec8';
+      ctx.fillStyle = C.zero;
       ctx.fillRect(zero, y, 1, barHeight);
     }
     rect(start, y, size, barHeight, color);
@@ -3033,8 +3194,8 @@ function paintFundsChart(canvas, rows, width, pixelRatio, caption = '') {
       ctx.fillText(amount, start + 8, middle);
     } else {
       const amountWidth = Math.min(measured, track - 14), labelX = right - amountWidth - 7;
-      rect(labelX - 4, y + 3, amountWidth + 8, barHeight - 6, '#f8fafc');
-      ctx.fillStyle = '#17333a';
+      rect(labelX - 4, y + 3, amountWidth + 8, barHeight - 6, C.chip);
+      ctx.fillStyle = C.ink;
       ctx.fillText(amount, labelX, middle, amountWidth);
     }
   });
@@ -3075,7 +3236,7 @@ function renderFundsPaymentChart(summary) {
     const width = Math.floor(frame.clientWidth);
     if (width < 48 || !selected.length || width === renderedWidth) return;
     renderedWidth = width;
-    const painted = paintFundsChart(canvas, selected, width, Math.min(window.devicePixelRatio || 1, 2));
+    const painted = paintFundsChart(canvas, selected, width, Math.min(window.devicePixelRatio || 1, 2), '', Theme.current() === 'royal');
     values.classList.toggle('sr-only', painted);
     canvas.classList.toggle('hidden', !painted);
     exportButton.disabled = !painted || $('#f-to').getAttribute('aria-invalid') === 'true';
@@ -3278,6 +3439,7 @@ function viewSettings(v) {
       </div>
       <div>${renewalHTML()}<button class="btn btn-primary mt-3 w-full" id="s-renew">Renew / Pay subscription</button></div>
     </div></div>` : ''}
+  ${appearanceCard()}
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
     ${isAdmin ? '' : `<div class="card lg:col-span-2"><div class="card-h"><span class="card-t">Store details (shown on invoices)</span></div>
       <form id="s-form" class="grid gap-3 p-4 sm:grid-cols-2">
@@ -3332,6 +3494,7 @@ function viewSettings(v) {
       </div>
     </div>
   </section>`}`;
+  bindAppearance(v);
   const imageSaveSettings = $('#image-save-settings', v);
   if (imageSaveSettings) bindImageFolderSettings(imageSaveSettings);
   const rb = $('#s-renew', v); if (rb) rb.onclick = openRenewal;
@@ -4070,7 +4233,7 @@ function renderPerformance() {
           <td class="td text-right ${a.errors ? 'font-semibold text-rose-700' : 'text-slate-400'}">${a.errors}</td></tr>`).join('')}</tbody></table></div>` : '<p class="p-6 text-center text-sm text-slate-500">No calls in this period.</p>'}
     </div>
   </div>
-  ${cacheable.length ? `<div class="mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900"><b>Caching ideas:</b> these read-only calls are made often: ${cacheable.map(a => `<code class="rounded bg-white px-1">${h(a.action)}</code> (${a.calls}×, ${fmtMs(a.avgMs)})`).join(', ')}. Caching them (in the browser, or in a Cloudflare Worker later) would save the most server time.</div>` : ''}
+  ${cacheable.length ? `<div class="mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900"><b>Caching ideas:</b> these read-only calls are made often: ${cacheable.map(a => `<code class="rounded bg-slate-100 px-1">${h(a.action)}</code> (${a.calls}×, ${fmtMs(a.avgMs)})`).join(', ')}. Caching them (in the browser, or in a Cloudflare Worker later) would save the most server time.</div>` : ''}
   <div class="card mt-4 overflow-hidden">
     <div class="card-h flex-wrap">
       <span class="card-t">Call log</span>
