@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MyBizz IMS">
+  <rect width="512" height="512" rx="112" fill="#0b4a5c"/>
+  <circle cx="384" cy="132" r="60" fill="#f6c21c"/>
+  <path d="M196 214C196 132 316 132 316 214" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <path d="M150 214H362L382 392Q384 414 362 414H150Q128 414 130 392Z" fill="#ffffff"/>
+  <path d="M226 262V356L308 309Z" fill="#0b4a5c" stroke="#0b4a5c" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M0 402C110 350 190 358 256 392C330 430 420 418 512 366V400A112 112 0 0 1 400 512H112A112 112 0 0 1 0 400Z" fill="#14a3a6"/>
+  <path d="M0 402C110 350 190 358 256 392C330 430 420 418 512 366" fill="none" stroke="#ffffff" stroke-width="14"/>
+</svg>
