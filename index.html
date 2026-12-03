@@ -348,8 +348,10 @@ const Api = (() => {
   function call(fn, ...args) {
     pending++;
     showLoading(true);
+    const t0 = performance.now();                                        // round trip, for PerfLog / window.showperformance()
     return Promise.resolve().then(() => transport(fn, args))
-      .then(res => { if (res && res.ok) return res.result; throw err(res && res.error, res && res.code); })
+      .then(res => { PerfLog.record(fn, t0, res); if (res && res.ok) return res.result; throw err(res && res.error, res && res.code); },
+        e => { PerfLog.record(fn, t0, null, e); throw e; })
       .finally(() => {
         if (--pending === 0) setTimeout(() => { if (pending === 0) showLoading(false); }, 0);
       });
@@ -378,6 +380,63 @@ const LS = {
   get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* ---------- I/O timing (window.showperformance) ----------
+ * Every server call is timed in Api.call with performance.now(): the round trip as the browser sees it, next to the
+ * server's own figures that come back with each answer (perf: ms, reads, writes, rows, cacheHit, kb). The newest 200
+ * calls stay in memory. With verbose mode on (saved on this device), each call is also printed with console.table. */
+const PerfLog = {
+  KEY: 'mybizz_perf_verbose', MAX: 200, calls: [],
+  verbose: LS.get('mybizz_perf_verbose') === '1',
+  record(fn, t0, res, error) {
+    const p = (res && res.perf) || {}, roundTripMs = Math.round(performance.now() - t0), serverMs = typeof p.ms === 'number' ? p.ms : null;
+    const row = { time: new Date().toLocaleTimeString('en-GB'), action: fn, ok: !!(res && res.ok), roundTripMs, serverMs,
+      overheadMs: serverMs === null ? null : Math.max(0, roundTripMs - serverMs), reads: p.reads ?? null, writes: p.writes ?? null,
+      rows: p.rows ?? null, cacheHit: p.cacheHit ?? null, payloadKB: p.kb ?? null, error: error ? error.message : res && !res.ok ? res.code || 'Error' : '' };
+    this.calls.push(row);
+    if (this.calls.length > this.MAX) this.calls.shift();
+    if (this.verbose) {
+      console.groupCollapsed(`[MyBizz I/O] ${fn} · ${roundTripMs} ms round trip${serverMs === null ? '' : ` · ${serverMs} ms on the server`}${row.ok ? '' : ' · failed'}`);
+      console.table([row]);
+      console.groupEnd();
+    }
+    return row;
+  },
+  setVerbose(on) {
+    this.verbose = !!on; LS.set(this.KEY, on ? '1' : '0');
+    const box = document.getElementById('pf-verbose'); if (box) box.checked = this.verbose;   // Admin > Performance > Diagnostics
+  },
+  /** The admin token for the server log: the admin's own session, or the one kept while viewing a store. */
+  adminToken() {
+    if (Session.user && Session.user.role === 'Admin' && !Session.imp) return Session.token;
+    try { const a = JSON.parse(LS.get('mybizz_admin_session') || 'null'); return a && a.token ? a.token : ''; } catch (e) { return ''; }
+  },
+  serverLog(limit = 20) {
+    const token = this.adminToken();
+    return token ? Api.call('showperformance', token, { limit }) : Promise.reject(new Error('Only the administrator can read Performance_Logs.'));
+  }
+};
+/**
+ * Browser console and Admin > Performance > Diagnostics. showperformance() turns the per-call console.table logs on or
+ * off (showperformance(true) / showperformance(false) set it), prints this browser's recent calls slowest first and,
+ * for the administrator, the logged calls with the slowest ExecutionTimeMs and the highest PayloadSizeKB.
+ */
+window.showperformance = async function (on) {
+  PerfLog.setVerbose(typeof on === 'boolean' ? on : !PerfLog.verbose);
+  console.info(`MyBizz I/O timing logs are ${PerfLog.verbose ? 'ON: every server call is printed below' : 'OFF'}. Run showperformance() again to switch.`);
+  const client = PerfLog.calls.slice().sort((a, b) => b.roundTripMs - a.roundTripMs);
+  if (client.length) { console.log(`This browser: ${client.length} recent calls, slowest round trip first`); console.table(client.slice(0, 25)); }
+  const out = { verbose: PerfLog.verbose, client };
+  if (!PerfLog.adminToken()) { console.info('Performance_Logs (all users) is shown to the administrator only.'); return out; }
+  try {
+    const r = out.server = await PerfLog.serverLog(20);
+    console.log(`Performance_Logs: ${r.rowsInSheet} rows (newest ${r.maxRows} kept)${r.logging ? '' : ', logging is OFF'}. Slowest ExecutionTimeMs first:`);
+    console.table(r.slowest);
+    console.log('Highest PayloadSizeKB first:');
+    console.table(r.largest);
+  } catch (e) { console.warn('Could not read Performance_Logs:', e.message); }
+  return out;
 };
 /** Look of the app on this device: 'royal' (Modern Royal Glow, the default) or 'classic'. The head script applies it before the page draws. */
 const Theme = {
@@ -4183,6 +4242,9 @@ function planEditor(p) {
 const latencyTone = ms => ms >= 3000 ? 'rose' : ms >= 1500 ? 'amber' : 'green';
 const msTone = ms => ({ rose: 'text-rose-700', amber: 'text-amber-700', green: 'text-emerald-700' })[latencyTone(ms)];
 const fmtMs = ms => ms >= 1000 ? (ms / 1000).toFixed(ms >= 10000 ? 0 : 1) + ' s' : Math.round(ms) + ' ms';
+/** I/O figures are empty on calls logged before they were counted. */
+const ioCell = v => v === null || v === undefined ? '<span class="text-slate-400">—</span>' : h(v);
+const cacheCell = c => c === true ? '<span class="badge bg-emerald-100 text-emerald-800">Hit</span>' : c === false ? '<span class="badge bg-slate-100 text-slate-600">Miss</span>' : '<span class="text-slate-400">—</span>';
 function viewPerformance(v) {
   const P = S.perf || (S.perf = { days: 7, data: null, f: { user: '', action: '', status: '', minMs: '' } });
   v.innerHTML = `
@@ -4217,7 +4279,7 @@ function renderPerformance() {
     ${statCard('95% of calls under', fmtMs(s.p95Ms), latencyTone(s.p95Ms), `Slowest single call: ${fmtMs(s.maxMs)}`)}
     ${statCard('Error rate', s.errorRate + '%', s.errorRate >= 5 ? 'rose' : s.errorRate >= 1 ? 'amber' : 'green', `${plural(s.errors, 'failed call')} · <span class="${num(s.faults) ? 'font-semibold text-rose-700' : ''}">${plural(num(s.faults), 'server fault')}</span>`)}
     ${statCard('Slowest endpoint', slowest ? h(slowest.action) : '—', slowest ? latencyTone(slowest.avgMs) : 'neutral', slowest ? `${fmtMs(slowest.avgMs)} average · ${plural(slowest.calls, 'call')}` : 'No calls yet')}
-    ${statCard('Log size', d.rowsInSheet.toLocaleString('en-US'), 'neutral', `rows in Performance_Logs · kept ${d.keepDays} days`)}
+    ${statCard('Log size', d.rowsInSheet.toLocaleString('en-US'), 'neutral', `rows in Performance_Logs · newest ${num(d.maxRows || 1000).toLocaleString('en-US')} kept, ${d.keepDays} days at most${s.avgReads === null || s.avgReads === undefined ? '' : `<br>Per call: ${s.avgReads} reads · ${s.avgWrites} writes · ${s.avgRows} rows · ${s.cacheRate}% cache hits`}`)}
   </div>
   <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
     <div class="card lg:col-span-2"><div class="card-h"><span class="card-t">Calls per day</span><span class="text-xs text-slate-500">red = failed</span></div>
@@ -4226,10 +4288,11 @@ function renderPerformance() {
         <div class="mt-1 flex justify-between text-[11px] text-slate-500"><span>${fmtDate(d.from)}</span><span>${fmtDate(d.to)}</span></div></div></div>
     <div class="card overflow-hidden lg:col-span-3"><div class="card-h"><span class="card-t">Endpoints, slowest first</span><span class="text-xs text-slate-500">click one to filter the log</span></div>
       ${d.byAction.length ? `<div class="max-h-72 overflow-auto"><table class="min-w-full divide-y divide-slate-100 text-sm">
-        <thead class="sticky top-0 bg-slate-50"><tr><th class="th">Action</th><th class="th text-right">Calls</th><th class="th text-right">Average</th><th class="th text-right">95%</th><th class="th text-right">Slowest</th><th class="th text-right">Avg KB</th><th class="th text-right">Errors</th></tr></thead>
+        <thead class="sticky top-0 bg-slate-50"><tr><th class="th">Action</th><th class="th text-right">Calls</th><th class="th text-right">Average</th><th class="th text-right">95%</th><th class="th text-right">Slowest</th><th class="th text-right">Avg KB</th><th class="th text-right" title="Average sheet reads / writes per call">Reads / writes</th><th class="th text-right" title="Average data rows read or written per call">Rows</th><th class="th text-right" title="Calls answered from the cache">Cache</th><th class="th text-right">Errors</th></tr></thead>
         <tbody class="divide-y divide-slate-100">${d.byAction.map(a => `<tr class="cursor-pointer hover:bg-brand-50/40 ${f.action === a.action ? 'bg-brand-50' : ''}" data-pact="${h(a.action)}">
           <td class="td font-medium">${h(a.action)}</td><td class="td text-right">${a.calls}</td><td class="td text-right font-semibold ${msTone(a.avgMs)}">${fmtMs(a.avgMs)}</td>
           <td class="td text-right">${fmtMs(a.p95Ms)}</td><td class="td text-right">${fmtMs(a.maxMs)}</td><td class="td text-right">${a.avgKb}</td>
+          <td class="td whitespace-nowrap text-right">${ioCell(a.avgReads)} / ${ioCell(a.avgWrites)}</td><td class="td text-right">${ioCell(a.avgRows)}</td><td class="td text-right">${a.cacheRate === null || a.cacheRate === undefined ? '<span class="text-slate-400">—</span>' : a.cacheRate + '%'}</td>
           <td class="td text-right ${a.errors ? 'font-semibold text-rose-700' : 'text-slate-400'}">${a.errors}</td></tr>`).join('')}</tbody></table></div>` : '<p class="p-6 text-center text-sm text-slate-500">No calls in this period.</p>'}
     </div>
   </div>
@@ -4246,35 +4309,63 @@ function renderPerformance() {
       </div>
     </div>
     ${rows.length ? `<div class="max-h-[32rem] overflow-auto"><table class="min-w-full divide-y divide-slate-100 text-sm">
-      <thead class="sticky top-0 bg-slate-50"><tr><th class="th">Time</th><th class="th">User</th><th class="th">Action</th><th class="th text-right">Time taken</th><th class="th text-right">KB</th><th class="th">Status</th><th class="th">Error</th></tr></thead>
+      <thead class="sticky top-0 bg-slate-50"><tr><th class="th">Time</th><th class="th">User</th><th class="th">Action</th><th class="th text-right">Time taken</th><th class="th text-right">KB</th><th class="th text-right" title="Sheet reads / writes">R / W</th><th class="th text-right" title="Data rows read or written">Rows</th><th class="th" title="Answered from the cache">Cache</th><th class="th">Status</th><th class="th">Error</th></tr></thead>
       <tbody class="divide-y divide-slate-100">${rows.slice(0, 400).map(r => `<tr class="${r.s === 'Error' ? 'bg-rose-50/60' : ''}">
         <td class="td whitespace-nowrap text-xs">${h(r.t)}</td><td class="td max-w-[14rem] truncate text-xs" title="${h(r.u)}">${h(r.u || 'anonymous')}</td><td class="td font-medium">${h(r.a)}</td>
         <td class="td whitespace-nowrap text-right font-semibold ${msTone(r.ms)}">${fmtMs(r.ms)}</td><td class="td text-right">${r.kb}</td>
+        <td class="td whitespace-nowrap text-right">${ioCell(r.r)} / ${ioCell(r.w)}</td><td class="td text-right">${ioCell(r.n)}</td><td class="td text-xs">${cacheCell(r.c)}</td>
         <td class="td">${r.s === 'Error' ? '<span class="badge bg-rose-100 text-rose-700">Error</span>' : '<span class="badge bg-emerald-100 text-emerald-800">Success</span>'}</td>
         <td class="td max-w-xs truncate text-xs text-rose-700" title="${h(r.e)}">${h(r.e)}</td></tr>`).join('')}</tbody></table></div>
       <p class="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">${rows.length > 400 ? `Showing the newest 400 of ${rows.length.toLocaleString('en-US')} matching calls.` : `${plural(rows.length, 'call')}.`} The newest 1,500 calls of the period can be filtered here.</p>`
       : '<p class="p-6 text-center text-sm text-slate-500">No call matches these filters.</p>'}
   </div>
+  <div class="card mt-4" id="pf-diag"><div class="card-h"><span class="card-t">Diagnostics</span><span class="text-xs text-slate-500">This device</span></div>
+    <div class="flex flex-wrap items-end gap-4 p-4">
+      ${toggleHTML('pf-verbose', PerfLog.verbose, 'Log I/O timing in the browser console', 'Prints every server call with console.table: round trip, server time, sheet reads and writes, rows, cache hit and KB')}
+      <button class="btn btn-secondary ml-auto" id="pf-console" data-busy="Reading…">Print to console</button>
+    </div>
+    <p class="px-4 text-xs text-slate-500">Also available from the browser's developer console: type <code class="rounded bg-slate-100 px-1">showperformance()</code>. The round trip is what the user waits for; the rest after the server time is network and Apps Script start-up.</p>
+    <div id="pf-client" class="mt-3"></div></div>
   <div class="card mt-4"><div class="card-h"><span class="card-t">Logging settings</span></div><div class="flex flex-wrap items-end gap-4 p-4">
     ${toggleHTML('pf-on', d.logging, 'Record every server call', 'Saved to Performance_Logs in batches of 25 (adds about 10–50 ms to a call)')}
     <div><label class="label" for="pf-days">Keep logs (days)</label><input id="pf-days" type="number" min="1" max="365" class="input w-28" value="${d.keepDays}"></div>
+    <div><label class="label" for="pf-maxrows">Keep at most (rows)</label><input id="pf-maxrows" type="number" min="100" max="100000" step="100" class="input w-32" value="${num(d.maxRows || 1000)}"></div>
     <button class="btn btn-secondary" id="pf-save" data-busy="Saving…">Save</button>
     <button class="btn btn-danger ml-auto" id="pf-purge" data-busy="Deleting…">Delete logs older than ${d.keepDays} days</button>
-  </div><p class="px-4 pb-4 text-xs text-slate-500">The daily 8 AM check also deletes old logs by itself.</p></div>`;
+  </div><p class="px-4 pb-4 text-xs text-slate-500">The daily 8 AM check also deletes old logs by itself. Above the row limit, the oldest rows are deleted each time a batch is saved.</p></div>`;
   const reRender = () => renderPerformance();
+  renderClientPerf();
+  $('#pf-verbose', box).onchange = e => { PerfLog.setVerbose(e.target.checked); toast(`Console I/O logging ${e.target.checked ? 'on' : 'off'} on this device`); };
+  $('#pf-console', box).onclick = e => busy(e.currentTarget, window.showperformance(PerfLog.verbose)
+    .then(r => { toast(r.server ? 'Printed to the browser console' : 'Printed this device’s calls to the console'); renderClientPerf(); }));
   $$('[data-pact]', box).forEach(r => r.onclick = () => { f.action = f.action === r.dataset.pact ? '' : r.dataset.pact; reRender(); });
   $('#pf-user', box).onchange = e => { f.user = e.target.value; reRender(); };
   $('#pf-action', box).onchange = e => { f.action = e.target.value; reRender(); };
   $$('[data-pst]', box).forEach(b => b.onclick = () => { f.status = b.dataset.pst; reRender(); });
   const mi = $('#pf-min', box); mi.onchange = () => { f.minMs = mi.value; reRender(); };
   const cl = $('#pf-clear', box); if (cl) cl.onclick = () => { P.f = { user: '', action: '', status: '', minMs: '' }; reRender(); };
-  $('#pf-save', box).onclick = e => busy(e.currentTarget, Api.authed('adminSaveConfig', { perfLogging: $('#pf-on', box).checked, perfDays: $('#pf-days', box).value })
+  $('#pf-save', box).onclick = e => busy(e.currentTarget, Api.authed('adminSaveConfig', { perfLogging: $('#pf-on', box).checked, perfDays: $('#pf-days', box).value, perfMaxRows: $('#pf-maxrows', box).value })
     .then(() => { toast('Logging settings saved'); return loadPerformance(); }).catch(showErr));
   $('#pf-purge', box).onclick = async e => {
     const btn = e.currentTarget;
     if (!(await confirmBox('Delete old performance logs?', `Rows older than ${plural(d.keepDays, 'day')} are deleted from Performance_Logs. This can't be undone.`, 'Delete', true))) return;
     busy(btn, Api.authed('adminPurgePerformance', d.keepDays).then(r => { toast(`${plural(r.deleted, 'old row')} deleted`); return loadPerformance(); }).catch(showErr));
   };
+}
+
+/** Diagnostics: this browser's newest calls, round trip next to the server's own time. */
+function renderClientPerf() {
+  const box = $('#pf-client'); if (!box) return;
+  const list = PerfLog.calls.slice(-15).reverse();
+  box.innerHTML = list.length ? `<div class="max-h-80 overflow-auto border-t border-slate-100"><table class="min-w-full divide-y divide-slate-100 text-sm">
+    <thead class="sticky top-0 bg-slate-50"><tr><th class="th">Time</th><th class="th">Action</th><th class="th text-right">Round trip</th><th class="th text-right">Server</th><th class="th text-right">Network + start-up</th><th class="th text-right">R / W</th><th class="th text-right">Rows</th><th class="th">Cache</th><th class="th text-right">KB</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">${list.map(c => `<tr class="${c.ok ? '' : 'bg-rose-50/60'}">
+      <td class="td whitespace-nowrap text-xs">${h(c.time)}</td><td class="td font-medium">${h(c.action)}</td>
+      <td class="td whitespace-nowrap text-right font-semibold ${msTone(c.roundTripMs)}">${fmtMs(c.roundTripMs)}</td>
+      <td class="td whitespace-nowrap text-right">${c.serverMs === null ? ioCell(null) : fmtMs(c.serverMs)}</td><td class="td whitespace-nowrap text-right">${c.overheadMs === null ? ioCell(null) : fmtMs(c.overheadMs)}</td>
+      <td class="td whitespace-nowrap text-right">${ioCell(c.reads)} / ${ioCell(c.writes)}</td><td class="td text-right">${ioCell(c.rows)}</td><td class="td text-xs">${cacheCell(c.cacheHit)}</td><td class="td text-right">${ioCell(c.payloadKB)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">The newest ${plural(list.length, 'call')} from this browser since the page was opened.</p>`
+    : '<p class="px-4 pb-4 text-sm text-slate-500">No calls timed on this device yet.</p>';
 }
 
 /* ---------- Settings ---------- */
