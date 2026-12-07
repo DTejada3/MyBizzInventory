@@ -1,0 +1,34 @@
+/* Source of the Tailwind CSS inlined in ../index.html (<style id="tw">). Run build.ps1 after changing it. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed; }
+  /* colours come from the theme variables (THEMES in index.html); layout stays here, and utility classes still win */
+  .btn-primary { background: var(--bp-bg); color: var(--bp-fg); box-shadow: var(--bp-shadow); }
+  .btn-primary:hover { background: var(--bp-hover); }
+  .btn-primary:active { background: var(--bp-active); }
+  .btn-secondary { background: var(--bs-bg); color: var(--bs-fg); box-shadow: inset 0 0 0 1px var(--bs-ring); }
+  .btn-secondary:hover { background: var(--bs-hover); }
+  .btn-ghost { background: var(--bgh-bg); color: var(--bgh-fg); box-shadow: var(--bgh-ring); }
+  .btn-ghost:hover { background: var(--bgh-hover); }
+  .btn-danger { background: var(--bd-bg); color: var(--bd-fg); box-shadow: inset 0 0 0 1px var(--bd-ring); }
+  .btn-danger:hover { background: var(--bd-hover); }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+  .input { @apply block w-full rounded-lg border px-3 py-2 text-sm focus:outline-none; background: var(--in-bg); border-color: var(--in-border); color: var(--in-fg); }
+  .input::placeholder { color: var(--in-ph); }
+  .input:focus { border-color: var(--in-focus); box-shadow: 0 0 0 2px var(--in-ring); }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide; color: var(--label-fg); }
+  .card { @apply rounded-xl border; background: var(--card-bg); border-color: var(--card-border); box-shadow: var(--card-shadow); }
+  .card-h { @apply flex items-center justify-between gap-3 border-b px-4 py-3; border-color: var(--card-h-border); }
+  .card-t { @apply text-sm font-semibold; color: var(--card-t); }
+  .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; border: var(--badge-bw) solid transparent; }
+  .nav-btn { @apply rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap; background: var(--nav-bg); color: var(--nav-fg); }
+  .nav-btn:hover { background: var(--nav-hover); color: var(--nav-hover-fg); }
+  .nav-btn.active { background: var(--nav-on-bg); color: var(--nav-on-fg); box-shadow: var(--nav-on-shadow); }
+  .seg { @apply flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold; color: var(--seg-fg); }
+  .seg.active { background: var(--nav-on-bg); color: var(--nav-on-fg); box-shadow: var(--seg-on-shadow); }
+  .th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide; color: var(--th-fg); }
+  .td { @apply px-3 py-2 text-sm; }
+}
