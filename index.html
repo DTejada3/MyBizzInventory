@@ -13,12 +13,32 @@
     if (t === 'classic') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b4a5c');
   })();
 </script>
-<link rel="icon" type="image/svg+xml" href="brand/mybizz-icon.svg">
-<title>MyBizz IMS</title>
+<title>MyBizz IMS: Live-Selling Inventory, Orders &amp; Finances</title>
+<meta name="description" content="MyBizz IMS keeps live sellers' stock, miners' orders, payments, receipts, invoices and finances in one simple web app. Start with a free trial.">
+<link rel="canonical" href="https://rdinventoryms.com/">
+<link rel="icon" type="image/svg+xml" href="https://rdinventoryms.com/brand/mybizz-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="https://rdinventoryms.com/brand/mybizz-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://rdinventoryms.com/brand/mybizz-icon-192.png">
+<link rel="apple-touch-icon" href="https://rdinventoryms.com/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyBizz IMS">
+<meta property="og:url" content="https://rdinventoryms.com/">
+<meta property="og:title" content="MyBizz IMS: Live-Selling Inventory, Orders &amp; Finances">
+<meta property="og:description" content="Stock, miners, payments, receipts and invoices in one place for online sellers. Start with a free trial.">
+<meta property="og:image" content="https://rdinventoryms.com/brand/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MyBizz IMS: live-selling inventory, orders and finances">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MyBizz IMS: Live-Selling Inventory, Orders &amp; Finances">
+<meta name="twitter:description" content="Stock, miners, payments, receipts and invoices in one place for online sellers.">
+<meta name="twitter:image" content="https://rdinventoryms.com/brand/og-image.jpg">
 <base target="_top">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- the font loads without holding up the first paint (system font until Inter arrives) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <script>
@@ -78,12 +98,12 @@
   /* ===== THEMES: Classic (the original look) and Modern Royal Glow (the default). Chosen per device in Settings > Appearance.
      --c-* are the Tailwind shades the screens use ("r g b"); the rest feed the button, input, card and nav styles. ===== */
   html.theme-classic {
-    --c-brand-50: 232 247 248; --c-brand-100: 198 236 239; --c-brand-200: 147 219 225; --c-brand-500: 15 154 168; --c-brand-600: 12 133 146; --c-brand-700: 10 107 118; --c-brand-800: 10 86 96; --c-brand-900: 11 74 92; --c-ink: 23 51 58; --c-slate-50: 248 250 252; --c-slate-100: 241 245 249; --c-slate-200: 226 232 240; --c-slate-300: 203 213 225; --c-slate-400: 148 163 184; --c-slate-500: 100 116 139; --c-slate-600: 71 85 105; --c-slate-700: 51 65 85; --c-slate-900: 15 23 42; --c-rose-50: 255 241 242; --c-rose-100: 255 228 230; --c-rose-200: 254 205 211; --c-rose-700: 190 18 60; --c-rose-800: 159 18 57; --c-rose-900: 136 19 55; --c-amber-50: 255 251 235; --c-amber-100: 254 243 199; --c-amber-200: 253 230 138; --c-amber-700: 180 83 9; --c-amber-800: 146 64 14; --c-amber-900: 120 53 15; --c-emerald-50: 236 253 245; --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208; --c-emerald-700: 4 120 87; --c-emerald-800: 6 95 70; --c-emerald-900: 6 78 59; --c-green-50: 240 253 244; --c-green-100: 220 252 231; --c-green-200: 187 247 208; --c-green-700: 21 128 61; --c-green-800: 22 101 52; --c-green-900: 20 83 45; --c-sky-50: 240 249 255; --c-sky-100: 224 242 254; --c-sky-200: 186 230 253; --c-sky-700: 3 105 161; --c-sky-800: 7 89 133; --c-sky-900: 12 74 110; --c-violet-50: 245 243 255; --c-violet-800: 91 33 182;
+    --c-brand-50: 232 247 248; --c-brand-100: 198 236 239; --c-brand-200: 147 219 225; --c-brand-500: 15 154 168; --c-brand-600: 12 133 146; --c-brand-700: 10 107 118; --c-brand-800: 10 86 96; --c-brand-900: 11 74 92; --c-ink: 23 51 58; --c-slate-50: 248 250 252; --c-slate-100: 241 245 249; --c-slate-200: 226 232 240; --c-slate-300: 203 213 225; --c-slate-400: 95 111 134; --c-slate-500: 91 107 130; --c-slate-600: 71 85 105; --c-slate-700: 51 65 85; --c-slate-900: 15 23 42; --c-rose-50: 255 241 242; --c-rose-100: 255 228 230; --c-rose-200: 254 205 211; --c-rose-700: 190 18 60; --c-rose-800: 159 18 57; --c-rose-900: 136 19 55; --c-amber-50: 255 251 235; --c-amber-100: 254 243 199; --c-amber-200: 253 230 138; --c-amber-700: 180 83 9; --c-amber-800: 146 64 14; --c-amber-900: 120 53 15; --c-emerald-50: 236 253 245; --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208; --c-emerald-700: 4 120 87; --c-emerald-800: 6 95 70; --c-emerald-900: 6 78 59; --c-green-50: 240 253 244; --c-green-100: 220 252 231; --c-green-200: 187 247 208; --c-green-700: 21 128 61; --c-green-800: 22 101 52; --c-green-900: 20 83 45; --c-sky-50: 240 249 255; --c-sky-100: 224 242 254; --c-sky-200: 186 230 253; --c-sky-700: 3 105 161; --c-sky-800: 7 89 133; --c-sky-900: 12 74 110; --c-violet-50: 245 243 255; --c-violet-800: 91 33 182;
     --bp-bg: #c6ecef; --bp-fg: #0b4a5c; --bp-shadow: inset 0 0 0 1px rgba(15,154,168,.6); --bp-hover: #b4e6e9; --bp-active: #93dbe1;
     --bs-bg: #f1f5f9; --bs-fg: #17333a; --bs-ring: #cbd5e1; --bs-hover: #e2e8f0;
     --bgh-bg: rgba(241,245,249,.8); --bgh-fg: #334155; --bgh-ring: none; --bgh-hover: #e2e8f0;
     --bd-bg: #fff1f2; --bd-fg: #9f1239; --bd-ring: #fecdd3; --bd-hover: #ffe4e6;
-    --in-bg: #fff; --in-border: #cbd5e1; --in-fg: #17333a; --in-ph: #94a3b8; --in-focus: #0f9aa8; --in-ring: #c6ecef;
+    --in-bg: #fff; --in-border: #cbd5e1; --in-fg: #17333a; --in-ph: #64748b; --in-focus: #0f9aa8; --in-ring: #c6ecef;
     --label-fg: #64748b; --th-fg: #64748b;
     --card-bg: #fff; --card-border: rgba(226,232,240,.9); --card-shadow: 0 1px 2px 0 rgba(0,0,0,.05); --card-h-border: #f1f5f9; --card-t: #17333a;
     --badge-bw: 0px;
@@ -94,18 +114,18 @@
   html.theme-royal {
     color-scheme: dark; scrollbar-color: #4a44a6 #1E1B4B;
     --c-brand-50: 47 42 122; --c-brand-100: 59 53 150; --c-brand-200: 79 70 229; --c-brand-500: 99 102 241; --c-brand-600: 124 58 237; --c-brand-700: 165 180 252; --c-brand-800: 199 210 254; --c-brand-900: 224 231 255; --c-ink: 255 255 255; --c-slate-50: 43 39 102; --c-slate-100: 50 45 117; --c-slate-200: 61 55 144; --c-slate-300: 74 68 166; --c-slate-400: 165 168 224; --c-slate-500: 199 210 254; --c-slate-600: 199 210 254; --c-slate-700: 224 231 255; --c-slate-900: 11 10 36; --c-rose-50: 62 37 90; --c-rose-100: 74 38 90; --c-rose-200: 120 45 91; --c-rose-700: 253 164 175; --c-rose-800: 253 164 175; --c-rose-900: 254 205 211; --c-amber-50: 62 48 80; --c-amber-100: 74 56 75; --c-amber-200: 120 83 58; --c-amber-700: 252 211 77; --c-amber-800: 252 211 77; --c-amber-900: 253 230 138; --c-emerald-50: 35 51 94; --c-emerald-100: 33 60 96; --c-emerald-200: 29 94 105; --c-emerald-700: 110 231 183; --c-emerald-800: 110 231 183; --c-emerald-900: 167 243 208; --c-green-50: 35 51 94; --c-green-100: 33 60 96; --c-green-200: 29 94 105; --c-green-700: 110 231 183; --c-green-800: 110 231 183; --c-green-900: 167 243 208; --c-sky-50: 34 49 106; --c-sky-100: 33 57 115; --c-sky-200: 28 86 147; --c-sky-700: 125 211 252; --c-sky-800: 125 211 252; --c-sky-900: 186 230 253; --c-violet-50: 49 40 108; --c-violet-800: 196 181 253;
-    --bp-bg: linear-gradient(90deg, #6366f1, #9333ea); --bp-fg: #fff; --bp-shadow: 0 4px 6px -1px rgba(30,27,75,.5), 0 2px 4px -2px rgba(30,27,75,.5);
-    --bp-hover: linear-gradient(90deg, #818cf8, #a855f7); --bp-active: linear-gradient(90deg, #4f46e5, #7e22ce);
+    --bp-bg: linear-gradient(90deg, #5558e8, #9333ea); --bp-fg: #fff; --bp-shadow: 0 4px 6px -1px rgba(30,27,75,.5), 0 2px 4px -2px rgba(30,27,75,.5);
+    --bp-hover: linear-gradient(90deg, #4f46e5, #9333ea); --bp-active: linear-gradient(90deg, #4338ca, #7e22ce);
     --bs-bg: #2f2a7a; --bs-fg: #eef2ff; --bs-ring: rgba(99,102,241,.5); --bs-hover: #3b3596;
     --bgh-bg: rgba(255,255,255,.05); --bgh-fg: #e0e7ff; --bgh-ring: inset 0 0 0 1px rgba(67,56,202,.6); --bgh-hover: rgba(255,255,255,.1);
     --bd-bg: rgba(244,63,94,.15); --bd-fg: #fda4af; --bd-ring: rgba(244,63,94,.4); --bd-hover: rgba(244,63,94,.25);
-    --in-bg: rgba(30,27,75,.8); --in-border: #4f46e5; --in-fg: #fff; --in-ph: rgba(165,180,252,.5); --in-focus: #a855f7; --in-ring: rgba(168,85,247,.7);
+    --in-bg: rgba(30,27,75,.8); --in-border: #4f46e5; --in-fg: #fff; --in-ph: rgba(165,180,252,.8); --in-focus: #a855f7; --in-ring: rgba(168,85,247,.7);
     --label-fg: #c7d2fe; --th-fg: #c7d2fe;
     --card-bg: #252159; --card-border: rgba(67,56,202,.6); --card-shadow: 0 10px 15px -3px rgba(30,27,75,.5), 0 4px 6px -4px rgba(30,27,75,.5);
     --card-h-border: rgba(67,56,202,.5); --card-t: #fff;
     --badge-bw: 1px;
     --nav-bg: transparent; --nav-fg: #c7d2fe; --nav-hover: rgba(255,255,255,.1); --nav-hover-fg: #fff;
-    --nav-on-bg: linear-gradient(90deg, #6366f1, #9333ea); --nav-on-fg: #fff; --nav-on-shadow: 0 4px 6px -1px rgba(30,27,75,.5);
+    --nav-on-bg: linear-gradient(90deg, #5558e8, #9333ea); --nav-on-fg: #fff; --nav-on-shadow: 0 4px 6px -1px rgba(30,27,75,.5);
     --nav-ico: #a5b4fc; --nav-ico-on: #fff; --nav-ico-glow: drop-shadow(0 0 4px rgba(196,181,253,.9)) drop-shadow(0 0 8px rgba(129,140,248,.55));
     --seg-fg: #c7d2fe; --seg-on-shadow: 0 1px 3px 0 rgba(0,0,0,.25);
     --bnav-bg: #1E1B4B; --bnav-border: rgba(67,56,202,.6); --bnav-shadow: 0 -8px 16px -8px rgba(11,10,36,.7);
@@ -124,7 +144,7 @@
   html.theme-royal #loading-overlay .loading-panel { background: #252159; color: #fff; border: 1px solid rgba(67,56,202,.6); box-shadow: 0 18px 40px rgba(11,10,36,.55); }
   html.theme-royal #loading-overlay .spin { color: #a78bfa; }
   #of-all[aria-pressed="true"] { color: #0a5660; background: #e7f8f9; border-color: #b2e2e6; }
-  html.theme-royal #of-all[aria-pressed="true"] { color: #fff; background: linear-gradient(90deg, #6366f1, #9333ea); border-color: transparent; }
+  html.theme-royal #of-all[aria-pressed="true"] { color: #fff; background: linear-gradient(90deg, #5558e8, #9333ea); border-color: transparent; }
   /* summary tiles, Classic */
   .card.tile {
     --tile-fill: #f5f8fb;
@@ -158,7 +178,7 @@
   html.theme-royal .card.tile[data-tone="rose"] { --tile-accent: #fda4af; --tile-edge: linear-gradient(90deg, #fb7185, #e11d48); }
   html.theme-royal .card.tile[data-tone="blue"] { --tile-accent: #7dd3fc; --tile-edge: linear-gradient(90deg, #38bdf8, #6366f1); }
   html.theme-royal button.card.tile:hover, html.theme-royal .card.tile[data-current="true"] { background: var(--tile-edge) top / 100% 3px no-repeat, var(--tile-emphasis); }
-  html.theme-royal .card.tile[aria-pressed="true"] { background: linear-gradient(90deg, #6366f1, #9333ea); border-color: rgba(196,181,253,.6); box-shadow: var(--card-shadow); color: #fff; }
+  html.theme-royal .card.tile[aria-pressed="true"] { background: linear-gradient(90deg, #5558e8, #9333ea); border-color: rgba(196,181,253,.6); box-shadow: var(--card-shadow); color: #fff; }
   html.theme-royal .card.tile[aria-pressed="true"] .tile-value, html.theme-royal .card.tile[aria-pressed="true"] [class*="text-"] { color: #fff; }
   /* status pills, Royal Glow: tinted fill, light text, subtle border */
   html.theme-royal :is(.badge, .pill)[class*="bg-rose"] { background: rgba(244,63,94,.2); color: #fda4af; border-color: rgba(244,63,94,.4); }
@@ -183,12 +203,34 @@
   html.theme-royal .on-tint:hover { background: rgba(255,255,255,.2); }
   .toast-ok { background: #17333a; }
   html.theme-royal .toast-ok { background: #3b3596; border: 1px solid rgba(129,140,248,.4); }
+  .toast-warn { background: #b45309; }
+  .toast-err { background: #be123c; }
   html.theme-royal .wm-bizz { background: linear-gradient(90deg, #a5b4fc, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
   /* theme picker in Settings */
   .theme-opt { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border); cursor: pointer; text-align: left; }
   .theme-opt[aria-checked="true"] { border-color: transparent; box-shadow: 0 0 0 2px #8b5cf6; }
   html.theme-classic .theme-opt[aria-checked="true"] { box-shadow: 0 0 0 2px #0f9aa8; }
   .theme-swatch { display: grid; grid-template-columns: 1fr 1fr; width: 56px; height: 40px; flex: none; overflow: hidden; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  /* readable contrast (WCAG AA 4.5:1) where the shared Tailwind shades are too light in Classic */
+  html.theme-classic .banner.bg-amber-500 { background: #b45309; }              /* white text: 5.0:1 (was 2.2:1 on amber-500) */
+  html.theme-classic .btn.text-rose-600 { color: #be123c; }                     /* red ghost buttons on grey: 5.8:1 */
+  .store-badge { background: #0a7d8a; color: #fff; }                            /* store initials in the header */
+  html.theme-royal .store-badge { background: linear-gradient(135deg, #5558e8, #9333ea); }
+  /* touch screens: buttons, fields and tabs at least 44px tall (Apple / WCAG target size) */
+  @media (pointer: coarse), (max-width: 767px) {
+    .btn, .btn-sm, .input, .seg, .nav-btn, select.pill, #sub-chip { min-height: 44px; }
+    .btn-sm { padding-left: .75rem; padding-right: .75rem; }
+    #sub-chip:not(.hidden) { display: inline-flex; align-items: center; }
+    input[type="file"] { min-height: 44px; padding: .5rem 0; }
+    .shell-foot button, .text-link, #storage-notice [data-privacy] { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .25rem; }
+    [data-order-details] { min-height: 44px; }
+  }
+  /* sign-up honeypot: off screen for people (and screen readers), still in the form for bots that fill every field */
+  .hp-field { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  /* storage notice (essential browser storage only); sits above the phone tab bar */
+  #storage-notice { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 45; width: min(40rem, calc(100% - 1.5rem)); transform: translateX(-50%); }
+  body.has-bnav #storage-notice { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { body.has-bnav #storage-notice { bottom: calc(1rem + env(safe-area-inset-bottom)); } }
   /* section tab icons: inline SVG drawn with currentColor; each theme sets the idle and active colours (Royal adds a glow) */
   .nav-tab { display: inline-flex; align-items: center; gap: .4rem; }
   .nav-ico { width: 1.125rem; height: 1.125rem; flex: none; color: var(--nav-ico, currentColor); transition: color .15s, filter .15s; }
@@ -597,7 +639,7 @@ const initials = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => 
 
 function toast(msg, type = 'ok') {
   const el = document.createElement('div');
-  const tone = type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-600' : 'toast-ok';
+  const tone = type === 'error' ? 'toast-err' : type === 'warn' ? 'toast-warn' : 'toast-ok';
   el.className = `pointer-events-auto max-w-md rounded-lg ${tone} px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-opacity`;
   el.textContent = msg;
   $('#toast-root').appendChild(el);
@@ -779,13 +821,14 @@ const PRODUCT_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(`<svg xml
   <path d="M53 60h54l9 51a9 9 0 0 1-9 10H53a9 9 0 0 1-9-10Z" fill="#e3d3ff" stroke="#674397" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M66 67V54a14 14 0 0 1 28 0v13M80 81v21M69 91.5h22" fill="none" stroke="#674397" stroke-width="3.5" stroke-linecap="round"/>
 </svg>`);
-function thumb(url, size = 'h-12 w-12', lazy = true, parentUrl = '') {
+/** A product photo. `alt` names the product; the stand-in drawing (no photo yet) stays alt="" so it is not read out. */
+function thumb(url, size = 'h-12 w-12', lazy = true, parentUrl = '', alt = '') {
   const source = url || parentUrl;
-  return `<img src="${h(source || PRODUCT_PLACEHOLDER)}" alt="" ${lazy ? 'loading="lazy"' : ''} referrerpolicy="no-referrer"
+  return `<img src="${h(source || PRODUCT_PLACEHOLDER)}" alt="${source && alt ? h('Photo: ' + alt) : ''}" ${lazy ? 'loading="lazy"' : ''} referrerpolicy="no-referrer"
     class="${size} shrink-0 rounded-lg object-contain bg-slate-100"${source ? ` data-parent-photo="${h(url && parentUrl !== url ? parentUrl : '')}" data-fallback="${h(PRODUCT_PLACEHOLDER)}"
       onerror="if(this.dataset.parentPhoto){const src=this.dataset.parentPhoto;this.dataset.parentPhoto='';this.src=src}else{this.onerror=null;this.src=this.dataset.fallback}"` : ''}>`;
 }
-const variantThumb = (product, size) => thumb(product?.variantImageUrl, size, true, product?.imageUrl);
+const variantThumb = (product, size) => thumb(product?.variantImageUrl, size, true, product?.imageUrl, [product?.name, product?.variation].filter(Boolean).join(' - '));
 const paymentLabel = status => status === 'Paid' || status === 'Full Payment' ? 'Exact Amount' : status === 'Partial' ? 'Partially paid' : status || 'Unpaid';
 const overpaymentPending = o => o.pendingOverpayment ?? Math.max(0, round2(num(o.amountPaid) - num(o.total) - num(o.overpaymentRefunded)));
 function previewPayment(total, amountPaid, overpaymentRefunded = 0) {
@@ -859,8 +902,9 @@ const App = {
       if (s.warn) toast(`Your ${s.planName} plan ends ${dayWords(s.daysLeft)}. Renew to keep selling.`, 'warn');
       else if (s.status === 'Expired') toast('Your subscription has ended. Your store is read-only until you renew.', 'warn');
     }
+    PageLink.once();
   },
-  showLogin(msg) { renderLogin(msg); }
+  showLogin(msg) { renderLogin(msg); PageLink.once(); }
 };
 
 const NAV_CLIENT = [['orders', 'Orders', 'bag'], ['inventory', 'Inventory', 'box'], ['finance', 'Finances', 'wallet'], ['settings', 'Settings', 'gear']];
@@ -1062,12 +1106,22 @@ function mdLite(text) {
     return `<p>${inline(b).split('\n').join('<br>')}</p>`;
   }).join('') + '</div>';
 }
-function openTerms(onAgree) {
-  const m = openModal({ title: 'Terms & Conditions', size: 'lg', body: '<div class="p-8 text-center text-sm text-slate-500">Loading…</div>',
+function openTerms(onAgree) { return openPolicy('terms', onAgree); }
+function openPrivacy() { return openPolicy('privacy'); }
+/** Terms & Conditions or the Privacy Policy (both come from one public getTerms call, kept in S.terms). */
+function openPolicy(kind, onAgree) {
+  const privacy = kind === 'privacy';
+  const m = openModal({ title: privacy ? 'Privacy Policy' : 'Terms & Conditions', size: 'lg', body: '<div class="p-8 text-center text-sm text-slate-500">Loading…</div>',
     footer: onAgree ? '<button class="btn btn-secondary" data-close>Close</button><button class="btn btn-primary" data-agree>I agree</button>' : '<button class="btn btn-primary" data-close>Close</button>' });
   $('[data-close]', m.el).onclick = () => m.close();
   const ag = $('[data-agree]', m.el); if (ag) ag.onclick = () => { m.close(); onAgree(); };
-  const draw = t => { m.body.innerHTML = `<p class="mb-3 text-xs text-slate-500">${h(CONFIG.APP_NAME)}${t.updated ? ' · Last updated ' + fmtDate(t.updated) : ''}</p>${mdLite(t.text)}`; };
+  const draw = t => {
+    const text = privacy ? t.privacy || 'Our Privacy Policy is in section 8 of the Terms & Conditions.' : t.text, updated = privacy ? t.privacyUpdated : t.updated;
+    const sup = t.support || {}, contact = privacy && (sup.email || sup.phone) ? `<p class="mt-4 text-sm text-slate-600">Contact: ${sup.email ? `<a class="font-semibold text-brand-700 underline" href="mailto:${h(sup.email)}">${h(sup.email)}</a>` : ''}${sup.email && sup.phone ? ' · ' : ''}${h(sup.phone || '')}</p>` : '';
+    m.body.innerHTML = `<p class="mb-3 text-xs text-slate-500">${h(CONFIG.APP_NAME)}${updated ? ' · Last updated ' + fmtDate(updated) : ''}</p>${mdLite(text)}${contact}
+      <p class="mt-4 border-t border-slate-100 pt-3 text-sm"><button type="button" class="font-semibold text-brand-700 underline" data-other>${privacy ? 'Read the Terms & Conditions' : 'Read the Privacy Policy'}</button></p>`;
+    $('[data-other]', m.el).onclick = () => { m.close(); openPolicy(privacy ? 'terms' : 'privacy'); };
+  };
   if (S.terms) return draw(S.terms);
   Api.call('getTerms').then(t => { S.terms = t; draw(t); }).catch(e => { m.body.innerHTML = `<p class="text-sm text-rose-600">${h(e.message)}</p>`; });
 }
@@ -1083,7 +1137,7 @@ function renderShell() {
       <button class="on-tint btn btn-sm bg-white text-violet-800 hover:bg-white/90" id="imp-exit">Exit to Admin</button></div></div>` : ''}
     <header class="app-header sticky top-0 z-30 border-b border-slate-200 bg-white/95">
       <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
-        ${isAdmin ? `<div class="h-9 w-9 shrink-0">${brandIcon(36)}</div>` : `<div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500 text-sm font-bold text-white">${h(initials(name))}</div>`}
+        ${isAdmin ? `<div class="h-9 w-9 shrink-0">${brandIcon(36)}</div>` : `<div class="store-badge grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-bold" aria-hidden="true">${h(initials(name))}</div>`}
         <div class="min-w-0">
           <div class="truncate text-sm font-semibold" id="shell-name">${h(name)}</div>
           <div class="truncate text-xs text-slate-500">${h(u.email)}</div>
@@ -1097,7 +1151,7 @@ function renderShell() {
     <div id="sub-banner"></div>
     ${isAdmin ? '<div id="renewal-alert" aria-live="polite"></div>' : ''}
     <main id="view" class="mx-auto max-w-7xl p-4 pb-16"></main>
-    <footer class="shell-foot pb-6 text-center text-xs text-slate-400">${h(CONFIG.APP_NAME)} · <button class="hover:underline" id="terms-link">Terms & Conditions</button></footer>`;
+    <footer class="shell-foot pb-6 text-center text-xs text-slate-500">${h(CONFIG.APP_NAME)} · <button class="hover:underline" id="terms-link">Terms & Conditions</button> · <button class="hover:underline" id="privacy-link">Privacy Policy</button></footer>`;
   $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
   document.body.classList.add('has-bnav');
   const ie = $('#imp-exit'); if (ie) ie.onclick = () => exitImpersonation();
@@ -1109,6 +1163,7 @@ function renderShell() {
     renderLogin('You are logged out.');
   };
   $('#terms-link').onclick = () => openTerms();
+  $('#privacy-link').onclick = () => openPrivacy();
   const chip = $('#sub-chip');
   chip.onclick = () => go('settings');
   chip.onkeydown = e => { if (e.key === 'Enter') go('settings'); };
@@ -1163,7 +1218,8 @@ function go(view, fromHistory) {
   $$('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   const v = $('#view'); v.innerHTML = '';
   ({ orders: viewOrders, inventory: viewInventory, finance: viewFinance, settings: viewSettings,
-     admin: viewAdmin, renewals: viewRenewals, expenses: viewExpenses, plans: viewPlans, adminSettings: viewAdminSettings, perf: viewPerformance }[view] || viewOrders)(v);
+     admin: viewAdmin, renewals: viewRenewals, expenses: viewExpenses, plans: viewPlans, adminSettings: viewAdminSettings, perf: viewPerformance }[view]
+    || (Session.user && Session.user.role === 'Admin' && !Session.imp ? viewAdmin : viewOrders))(v);   // unknown tab: the home tab
   if ($('#renewal-alert')) setRenewalBadge(S.pendingRenewals || 0);
   window.scrollTo(0, 0);
 }
@@ -1209,20 +1265,25 @@ function renderLogin(msg) {
           </div>
           ${cfg.trial ? `<div class="rounded-lg bg-brand-50 p-3 text-sm text-brand-800">Start with a <b>${cfg.trial.durationDays}-day ${h(cfg.trial.planName)}</b>${cfg.trial.maxProducts > 0 ? ` (up to ${cfg.trial.maxProducts} products)` : ''}. No payment needed to start.</div>` : ''}
           <label class="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" id="r-terms" class="mt-0.5 h-4 w-4 shrink-0 accent-brand-500">
-            <span>I have read and agree to the <button type="button" class="font-semibold text-brand-700 hover:underline" id="r-terms-open">Terms & Conditions</button>, including data privacy, subscription billing, no refunds and service availability.</span></label>
+            <span>I have read and agree to the <button type="button" class="font-semibold text-brand-700 hover:underline" id="r-terms-open">Terms & Conditions</button> and the <button type="button" class="font-semibold text-brand-700 hover:underline" id="r-privacy-open">Privacy Policy</button>, including subscription billing, no refunds and service availability.</span></label>
+          <div class="hp-field" aria-hidden="true"><label for="r-website">Website</label><input id="r-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <button class="btn btn-primary w-full py-2.5" data-busy="Creating your store…">Create account</button>
           <p class="text-center text-xs text-slate-500">Your store and its Google Sheet are created right away.</p>
         </form>
       </div>
-      <p class="mt-4 text-center text-xs text-slate-400"><button class="hover:underline" id="l-terms">Terms & Conditions</button></p>
+      <p class="mt-4 text-center text-xs text-slate-500"><button class="text-link hover:underline" id="l-terms">Terms & Conditions</button> · <button class="text-link hover:underline" id="l-privacy">Privacy Policy</button></p>
     </div>
   </div>`;
   $('#l-terms').onclick = () => openTerms();
+  $('#l-privacy').onclick = () => openPrivacy();
   $('#r-terms-open').onclick = () => openTerms(() => { $('#r-terms').checked = true; });
+  $('#r-privacy-open').onclick = () => openPrivacy();
+  let regOpenedAt = Date.now(), regTabSeen = false;                      // when the sign-up form was shown (bot check)
   $$('[data-tab]').forEach(b => b.onclick = () => {
     $$('[data-tab]').forEach(x => x.classList.toggle('active', x === b));
     $('#f-login').classList.toggle('hidden', b.dataset.tab !== 'login');
     $('#f-reg').classList.toggle('hidden', b.dataset.tab !== 'register');
+    if (b.dataset.tab === 'register' && !regTabSeen) { regTabSeen = true; regOpenedAt = Date.now(); }
   });
   const loginForm = $('#f-login'), loginEmail = $('#l-email'), loginPin = $('#l-pin');
   loginPin.setAttribute('aria-describedby', 'l-pin-help');
@@ -1241,7 +1302,11 @@ function renderLogin(msg) {
   loginForm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); tryLogin(); } };
   $('#f-reg').onsubmit = e => {
     e.preventDefault();
-    const d = { businessName: $('#r-biz').value, ownerName: $('#r-owner').value, phone: $('#r-phone').value, email: $('#r-email').value, pin: $('#r-pin').value.trim(), agreeTerms: $('#r-terms').checked };
+    const d = { businessName: $('#r-biz').value, ownerName: $('#r-owner').value, phone: $('#r-phone').value, email: $('#r-email').value, pin: $('#r-pin').value.trim(), agreeTerms: $('#r-terms').checked,
+                website: $('#r-website').value, formMs: Date.now() - regOpenedAt };
+    if (!d.businessName.trim()) { $('#r-biz').focus(); return toast('Enter your business or store name.', 'error'); }
+    if (!d.ownerName.trim()) { $('#r-owner').focus(); return toast('Enter your name.', 'error'); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) { $('#r-email').focus(); return toast('Enter a valid email address.', 'error'); }
     if (!/^\d{6}$/.test(d.pin)) return toast('Your PIN must be exactly 6 digits.', 'error');
     if (d.pin !== $('#r-pin2').value.trim()) return toast('The two PINs are different.', 'error');
     if (!d.agreeTerms) { $('#r-terms').focus(); return toast('Please read and agree to the Terms & Conditions.', 'error'); }
@@ -2237,7 +2302,7 @@ function viewOrders(v) {
       <div><label class="label" for="of-from">From</label><input id="of-from" type="date" class="input" value="${h(f.from)}"></div>
       <div><label class="label" for="of-to">To</label><input id="of-to" type="date" class="input" value="${h(f.to)}"></div>
       <div class="col-span-2 md:col-span-1"><label class="label" for="of-q">Search</label><input id="of-q" class="input" type="search" value="${h(f.q)}" placeholder="Miner, invoice, phone"></div>
-      <div class="col-span-2 flex gap-2 md:col-span-1"><button type="button" class="btn btn-primary flex-1" data-busy="Loading…">Show orders</button><button type="button" class="btn btn-secondary" id="of-all" title="Every order, any date">All dates</button></div>
+      <div class="col-span-2 flex gap-2 md:col-span-1"><button type="button" class="btn btn-secondary flex-1" data-busy="Loading…">Show orders</button><button type="button" class="btn btn-secondary" id="of-all" title="Every order, any date">All dates</button></div>
     </form>
   </div>
   <div id="o-tiles" class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4"></div>
@@ -2979,7 +3044,7 @@ function renderInvGrid() {
   box.innerHTML = shown.map(g => `
     <div class="card tile flex flex-col" data-tone="${g.stock === 0 ? 'rose' : g.variants.some(isLowStock) ? 'amber' : 'neutral'}">
       <div class="flex gap-3 p-3">
-        ${thumb(g.imageUrl, 'h-20 w-20')}
+        ${thumb(g.imageUrl, 'h-20 w-20', true, '', g.name)}
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-2"><div class="truncate font-semibold">${h(g.name)}</div>
             ${g.stock === 0 ? '<span class="badge bg-rose-50 text-rose-800">Sold out</span>' : `<span class="badge bg-brand-50 text-brand-700">${g.stock} pcs</span>`}</div>
@@ -3105,9 +3170,9 @@ function productEditor(g) {
   let photoUploads = 0;
 
   const drawImg = () => {
-    $('#pe-img', body).innerHTML = thumb(ed.imageUrl, 'h-full w-full', false);
+    $('#pe-img', body).innerHTML = thumb(ed.imageUrl, 'h-full w-full', false, '', ed.name || 'product');
     $$('[data-variant-thumb]', body).forEach(box => {
-      box.innerHTML = thumb(ed.variants[+box.dataset.variantThumb].variantImageUrl, 'h-10 w-10', false, ed.imageUrl);
+      box.innerHTML = thumb(ed.variants[+box.dataset.variantThumb].variantImageUrl, 'h-10 w-10', false, ed.imageUrl, [ed.name, ed.variants[+box.dataset.variantThumb].label].filter(Boolean).join(' - '));
     });
   };
   const drawMode = () => {
@@ -3135,7 +3200,7 @@ function productEditor(g) {
         <label><span class="label">Stock</span><input class="input" type="number" min="0" step="1" data-vq="${i}" value="${h(x.stock)}" placeholder="0"></label>
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <span data-variant-thumb="${i}">${thumb(x.variantImageUrl, 'h-10 w-10', false, ed.imageUrl)}</span>
+        <span data-variant-thumb="${i}">${thumb(x.variantImageUrl, 'h-10 w-10', false, ed.imageUrl, [ed.name, x.label].filter(Boolean).join(' - '))}</span>
         <label class="btn btn-secondary btn-sm cursor-pointer focus-within:ring-2 focus-within:ring-brand-500">
           <input type="file" class="sr-only" data-variant-file="${i}" accept="image/&#42;">${x.variantImageUrl ? 'Replace photo' : 'Upload variation photo'}</label>
         ${x.variantImageUrl ? `<button type="button" class="btn btn-ghost btn-sm" data-clear-variant-photo="${i}">Use product photo</button>` : ''}
@@ -3634,7 +3699,7 @@ function viewSettings(v) {
         ${row('Products', s.maxProducts > 0 ? `${u.used} of ${s.maxProducts}` : `${u.used} (unlimited)`)}
         ${featuresList(s.features).length ? `<div class="pt-2 text-xs text-slate-600">${featuresList(s.features).map(x => `<div>✓ ${h(x)}</div>`).join('')}</div>` : ''}
       </div>
-      <div>${renewalHTML()}<button class="btn btn-primary mt-3 w-full" id="s-renew">Renew / Pay subscription</button></div>
+      <div>${renewalHTML()}<button class="btn ${S.sub && (S.sub.warn || S.sub.locked || S.sub.status !== 'Active') ? 'btn-primary' : 'btn-secondary'} mt-3 w-full" id="s-renew">Renew / Pay subscription</button></div>
     </div></div>` : ''}
   ${appearanceCard()}
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -3676,7 +3741,7 @@ function viewSettings(v) {
         <div><label class="label" for="p-old">Current PIN</label><input id="p-old" class="input tracking-[.4em]" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
         <div><label class="label" for="p-new">New PIN</label><input id="p-new" class="input tracking-[.4em]" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
         <div><label class="label" for="p-new2">Repeat new PIN</label><input id="p-new2" class="input tracking-[.4em]" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
-        <button class="btn btn-primary w-full" data-busy="Saving…">Change PIN</button>
+        <button class="btn btn-secondary w-full" data-busy="Saving…">Change PIN</button>
       </form></div>`}
   </div>
   ${isAdmin ? '' : `<section id="image-save-settings" class="card mt-4">
@@ -3685,7 +3750,7 @@ function viewSettings(v) {
       <p class="break-words text-sm font-semibold" data-folder-status role="status">Checking this browser’s preference…</p>
       <p class="text-xs text-slate-600">For invoice and finance chart PNGs and downloaded receipts on this browser and device.</p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn btn-primary btn-sm" data-settings-folder hidden>Choose folder</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-settings-folder hidden>Choose folder</button>
         <button type="button" class="btn btn-secondary btn-sm" data-settings-downloads hidden>Use Downloads</button>
         <button type="button" class="btn btn-secondary btn-sm" data-settings-folder-reset hidden>Reset preference</button>
       </div>
@@ -3840,7 +3905,7 @@ function renderAdmin() {
         <td class="td whitespace-nowrap">${subBadge(u.sub)} ${u.locked ? '<span class="badge bg-rose-100 text-rose-700">PIN locked</span>' : ''}</td>
         <td class="td whitespace-nowrap text-sm">${u.role === 'Admin' ? '—' : u.sheetUrl ? `<a class="font-medium text-brand-700 hover:underline" href="${h(u.folderUrl)}" target="_blank" rel="noopener">Folder ↗</a> · <a class="font-medium text-brand-700 hover:underline" href="${h(u.sheetUrl)}" target="_blank" rel="noopener">Sheet ↗</a>` : '<span class="text-xs text-rose-600">missing: use Manage, Repair</span>'}</td>
         <td class="td whitespace-nowrap text-right">
-          ${u.role === 'Client' ? `<button class="btn btn-secondary btn-sm" data-a="imp" data-busy="" title="Open this store's dashboard without its PIN">Open store</button> <button class="btn btn-primary btn-sm" data-a="renew">Renew</button> <button class="btn btn-secondary btn-sm" data-a="manage">Manage</button>`
+          ${u.role === 'Client' ? `<button class="btn btn-secondary btn-sm" data-a="imp" data-busy="" title="Open this store's dashboard without its PIN">Open store</button> <button class="btn btn-secondary btn-sm" data-a="renew">Renew</button> <button class="btn btn-secondary btn-sm" data-a="manage">Manage</button>`
             : `<button class="btn btn-ghost btn-sm" data-a="pin" data-busy="">Reset PIN</button>${u.userId === me ? ' <span class="text-xs text-slate-400">(you)</span>' : ''}`}
         </td></tr>`).join('')}</tbody></table></div>` : `<div class="p-8 text-center text-sm text-slate-500">${A.users.length > 1 ? 'No store matches.' : 'No stores yet. They appear here as soon as someone signs up.'}</div>`}
   </div>
@@ -4423,6 +4488,16 @@ function renderPerformance() {
     ${statCard('Slowest endpoint', slowest ? h(slowest.action) : '—', slowest ? latencyTone(slowest.avgMs) : 'neutral', slowest ? `${fmtMs(slowest.avgMs)} average · ${plural(slowest.calls, 'call')}` : 'No calls yet')}
     ${statCard('Log size', d.rowsInSheet.toLocaleString('en-US'), 'neutral', `rows in Performance_Logs · newest ${num(d.maxRows || 1000).toLocaleString('en-US')} kept, ${d.keepDays} days at most${s.avgReads === null || s.avgReads === undefined ? '' : `<br>Per call: ${s.avgReads} reads · ${s.avgWrites} writes · ${s.avgRows} rows · ${s.cacheRate}% cache hits`}`)}
   </div>
+  ${d.usage ? (() => { const u = d.usage, ev = u.events || {}, n = v => num(v).toLocaleString('en-US'), period = d.days === 1 ? 'today' : `in ${d.days} days`;
+    return `<h2 class="mb-2 mt-5 text-sm font-semibold text-slate-600">Usage <span class="font-normal text-slate-500">· from the same log: no cookies or outside trackers</span></h2>
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      ${statCard('Active accounts', n(u.activeUsers), 'teal', `${n(u.activeToday)} today · signed-in accounts that used the app ${period}`)}
+      ${statCard('Logins', n(ev.logins), 'neutral', `Successful sign-ins ${period}`)}
+      ${statCard('New stores', n(ev.signups), 'green', `Sign-ups ${period}`)}
+      ${statCard('Orders created', n(ev.orders), 'blue', `Across all stores ${period}`)}
+      ${statCard('Payments recorded', n(ev.payments), 'neutral', `Added to existing orders ${period}`)}
+      ${statCard('Renewals sent', n(ev.renewals), 'amber', `Payment proofs submitted ${period}`)}
+    </div>`; })() : ''}
   <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
     <div class="card lg:col-span-2"><div class="card-h"><span class="card-t">Calls per day</span><span class="text-xs text-slate-500">red = failed</span></div>
       <div class="p-4"><div class="flex h-40 items-end gap-1">${d.byDay.map(x => `<div class="flex h-full flex-1 flex-col justify-end" title="${fmtDate(x.date)}: ${x.calls} calls, ${x.errors} failed, ${fmtMs(x.avgMs)} average">
@@ -4594,7 +4669,56 @@ function renderAdminSettings() {
   }).catch(showErr));
 }
 
+/* =====================================================================
+ * STORAGE NOTICE + PAGE LINKS
+ * ===================================================================== */
+/* The app keeps only essential items in this browser (session, theme, drafts, cached start-up data): no tracking
+ * cookies. A one-time notice says so; pressing OK hides it on this device. */
+const StorageNotice = {
+  KEY: 'mybizz_storage_ok_v1',
+  show() {
+    if (LS.get(this.KEY) || document.getElementById('storage-notice')) return;
+    const el = document.createElement('div');
+    el.id = 'storage-notice'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Browser storage notice');
+    el.innerHTML = `<div class="card flex flex-col gap-3 p-4 text-sm shadow-lg sm:flex-row sm:items-center">
+      <p class="flex-1 text-slate-600">${h(CONFIG.APP_NAME)} uses only essential browser storage (no ads or tracking cookies) to keep you signed in and remember your theme and drafts. <button type="button" class="font-semibold text-brand-700 underline" data-privacy>Privacy Policy</button></p>
+      <button type="button" class="btn btn-secondary shrink-0" data-ok>OK, got it</button></div>`;
+    document.body.appendChild(el);
+    $('[data-privacy]', el).onclick = () => openPrivacy();
+    $('[data-ok]', el).onclick = () => { LS.set(this.KEY, new Date().toISOString().slice(0, 10)); el.remove(); };
+  }
+};
+/* Links that open a page directly: ?page=privacy, ?page=terms, ?page=signup. Any other page name (an old or mistyped
+ * link) shows "Page not found" over the normal start screen instead of an error. Runs once per visit. */
+const PageLink = {
+  done: false,
+  once() {
+    if (this.done) return; this.done = true;
+    const handle = page => {
+      page = String(page || '').trim().toLowerCase();
+      if (!page) return;
+      if (page === 'privacy') return openPrivacy();
+      if (page === 'terms') return openTerms();
+      if (page === 'signup' || page === 'register') { const t = $('[data-tab="register"]'); if (t && !t.closest('.hidden')) t.click(); return; }
+      showNotFound(page);
+    };
+    try {
+      if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => handle(loc && loc.parameter && loc.parameter.page));
+      else handle(new URLSearchParams(window.location.search).get('page'));
+    } catch (e) {}
+  }
+};
+function showNotFound(what) {
+  const m = openModal({ title: 'Page not found',
+    body: `<div class="py-2 text-center"><div class="mx-auto mb-3 w-14">${brandIcon(56)}</div>
+      <p class="text-sm text-slate-600">There is no page called <b>${h(String(what).slice(0, 60))}</b>, or the link has expired.</p>
+      <p class="mt-1 text-sm text-slate-600">Nothing was changed. Press Continue to keep using ${h(CONFIG.APP_NAME)}.</p></div>`,
+    footer: '<button class="btn btn-primary" data-close>Continue</button>' });
+  $('[data-close]', m.el).onclick = () => m.close();
+}
+
 App.start();
+setTimeout(() => StorageNotice.show(), 800);
 </script>
 </body>
 </html>
