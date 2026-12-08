@@ -40,6 +40,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<!-- the first server call goes to script.google.com, which answers from script.googleusercontent.com: open both connections early -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
   /* ===== THEMES: Classic (the original look) and Modern Royal Glow (the default). Chosen per device in Settings > Appearance.
      --c-* are the Tailwind shades the screens use ("r g b"); the rest feed the button, input, card and nav styles. ===== */
@@ -390,11 +393,11 @@ const Api = (() => {
   return { call, quiet, authed, authedQuiet };
 })();
 
-/* The last start-up data (getBootstrap) of this browser tab, kept in sessionStorage for 20 minutes. A reload then shows
- * the dashboard at once from this copy while the server is asked again in the background; the fresh answer replaces
- * it a moment later. Logging out, an expired session and any change made in the app drop the copy. */
+/* The last start-up data (getBootstrap) of this browser tab, kept in sessionStorage for 12 hours. A reload then shows
+ * the dashboard at once from this copy while the server is asked again in the background (always); the fresh answer
+ * replaces it a moment later. Logging out, an expired session and any change made in the app drop the copy. */
 const BootCache = {
-  KEY: 'mybizz_boot_v1', TTL: 20 * 60 * 1000,
+  KEY: 'mybizz_boot_v1', TTL: 12 * 60 * 60 * 1000,
   get(token) {
     try { const s = JSON.parse(window.sessionStorage.getItem(this.KEY) || 'null'); return s && s.token === token && Date.now() - s.at < this.TTL ? s.boot : null; }
     catch (e) { return null; }
@@ -518,11 +521,23 @@ const S = { view: '', settings: {}, products: [], publicCfg: null, draft: null, 
             sub: null, plans: [], renewal: {}, terms: null, warned: false,
             admin: null, adminFilter: 'all', adminQ: '' };
 
+/* Order lists come "slim" (LANDING asks for it): each order leaves out the fields still at their empty value, and the
+ * list carries them once in `defaults`. This puts them back. A plain array (an older server) passes through. */
+const LANDING = { landing: true, slim: true };
+function unslimOrders(list) {
+  if (!list || Array.isArray(list) || !list.slim) return list;
+  const d = list.defaults || {};
+  return (list.rows || []).map(r => {
+    const o = {};
+    for (const k of Object.keys(d)) o[k] = d[k] && typeof d[k] === 'object' ? Object.assign({}, d[k]) : d[k];
+    return Object.assign(o, r);
+  });
+}
 /** Stores what getBootstrap / login returns for a store account. */
 function applyBoot(b) {
   if (!b) return;
   if (b.publicConfig) rememberPublicConfig(b.publicConfig);
-  if (b.orders) { S.orders = b.orders; S.ordersAt = Date.now(); }
+  if (b.orders) { S.orders = unslimOrders(b.orders); S.ordersAt = Date.now(); }
   if (b.admin) { S.admin = b.admin; S.pendingRenewals = b.admin.pendingRenewals; S.settings.currency = b.admin.config.currency; }
   if (b.settings) S.settings = b.settings;
   if (b.products) S.products = b.products;
@@ -537,13 +552,14 @@ function rememberPublicConfig(config) {
   S.publicCfg = config;
   LS.set('mybizz_public_config_v2', JSON.stringify({ at: Date.now(), config }));
 }
-async function publicConfig() {
-  try {
-    const cached = JSON.parse(LS.get('mybizz_public_config_v2') || 'null');
-    if (cached && Date.now() - cached.at < 60000) { S.publicCfg = cached.config; return; }
-  } catch (ignored) {}
-  rememberPublicConfig(await Api.call('getPublicConfig'));
+/** The public settings saved on this device, if younger than maxAge ms. */
+function cachedPublicConfig(maxAge) {
+  try { const c = JSON.parse(LS.get('mybizz_public_config_v2') || 'null'); return c && Date.now() - c.at < maxAge ? c.config : null; }
+  catch (e) { return null; }
 }
+/* What the login screen shows from the public settings. It is drawn at once (from the copy saved on this device, or the
+ * defaults on a first visit) and drawn again only when the fresh copy changes one of these and nothing was typed yet. */
+function loginCfgSig(c) { c = c || {}; return JSON.stringify([c.setUp, c.allowRegistration, c.trial]); }
 function refreshSubscription() {
   return Api.authed('getBootstrap').then(b => { applyBoot(b); renderSubBanner(); if (S.view === 'orders') { go('orders'); } }).catch(() => {});
 }
@@ -816,11 +832,22 @@ const brandWordmark = () => '<span class="text-brand-900">My</span><span class="
 const App = {
   start() {
     Session.load();
-    if (!Session.token) { publicConfig().catch(() => {}).then(() => this.showLogin()); return; }
+    if (!Session.token) {                                                 // no waiting for the server before the login screen
+      const cached = cachedPublicConfig(7 * 864e5);
+      if (cached) S.publicCfg = cached;
+      this.showLogin();
+      const shown = loginCfgSig(S.publicCfg);
+      Api.quiet('getPublicConfig').then(c => {
+        rememberPublicConfig(c);
+        const untouched = $('#f-login') && ![...document.querySelectorAll('#app input:not([type=checkbox])')].some(i => i.value);
+        if (!Session.token && untouched && loginCfgSig(c) !== shown) this.showLogin();
+      }).catch(() => {});
+      return;
+    }
     const token = Session.token, saved = BootCache.get(token);
     const take = b => { Session.user = Object.assign({}, Session.user, b.user); Session.imp = b.impersonating || null; if (Session.imp) S.warned = true; applyBoot(b); };
     if (saved) { take(saved); this.enter(); }                             // instant: the copy from this tab's last start-up
-    (saved ? Api.authedQuiet : Api.authed)('getBootstrap', true).then(b => {
+    (saved ? Api.authedQuiet : Api.authed)('getBootstrap', LANDING).then(b => {
       if (Session.token !== token) return;
       take(b); Session.save(); BootCache.set(token, b);
       if (saved) this.refreshView(); else this.enter();
@@ -1243,7 +1270,7 @@ function renderLogin(msg) {
     const email = loginEmail.value.trim(), pin = loginPin.value.trim();
     if (signingIn || !/^\d{6}$/.test(pin) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return;
     signingIn = true;
-    Api.call('login', email, pin, true).then(startSession).catch(e => {
+    Api.call('login', email, pin, LANDING).then(startSession).catch(e => {
       loginPin.value = '';
       showErr(e);
     }).finally(() => { signingIn = false; });
@@ -1261,7 +1288,7 @@ function renderLogin(msg) {
     if (!/^\d{6}$/.test(d.pin)) return toast('Your PIN must be exactly 6 digits.', 'error');
     if (d.pin !== $('#r-pin2').value.trim()) return toast('The two PINs are different.', 'error');
     if (!d.agreeTerms) { $('#r-terms').focus(); return toast('Please read and agree to the Terms & Conditions.', 'error'); }
-    busy($('#f-reg button[data-busy]'), Api.call('register', d, true).then(res => {
+    busy($('#f-reg button[data-busy]'), Api.call('register', d, LANDING).then(res => {
       startSession(res);
       toast(S.sub && !S.sub.locked ? `Welcome! Your store is ready: ${S.sub.planName}, ${subLabel(S.sub)}.` : 'Welcome! Your store is ready. Choose a plan to start selling.');
     }).catch(showErr));
@@ -1283,7 +1310,7 @@ function resetViewState() {
 }
 /** Opens a store's dashboard as the admin. The admin session is kept aside and restored by exitImpersonation(). */
 function loginAsClient(u, btn) {
-  return busy(btn, Api.authed('adminImpersonate', u.userId, true).then(res => {
+  return busy(btn, Api.authed('adminImpersonate', u.userId, LANDING).then(res => {
     LS.set('mybizz_admin_session', JSON.stringify({ token: Session.token, user: Session.user }));
     closeAllModals(); resetViewState();
     Session.token = res.token; Session.user = res.user; Session.imp = res.impersonating; Session.save();
@@ -2280,9 +2307,9 @@ function viewOrders(v) {
 function loadOrders() {
   if (S.ordersRead) return S.ordersRead;
   const token = Session.token, version = S.ordersVersion;
-  const pending = Api.authed('listOrders', { compact: true }).then(rows => {
+  const pending = Api.authed('listOrders', { compact: true, slim: true }).then(rows => {
     if (Session.token !== token || version !== S.ordersVersion) return;
-    S.orders = rows; S.ordersAt = Date.now(); renderOrderList();
+    S.orders = unslimOrders(rows); S.ordersAt = Date.now(); renderOrderList();
   }).catch(e => {
     if (Session.token !== token) return;
     showErr(e);
