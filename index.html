@@ -89,6 +89,10 @@
   #loading-overlay[hidden] { display: none; }
   #loading-overlay .loading-panel { display: flex; align-items: center; gap: 12px; padding: 16px 22px; background: white; border-radius: 16px; box-shadow: 0 18px 48px rgba(23,51,58,.24); font-size: 14px; font-weight: 600; }
   #loading-overlay .spin { width: 24px; height: 24px; color: #0f858e; }
+  #sync-note { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #17333a; color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
+  #sync-note[hidden] { display: none; }
+  #sync-note .spin { width: 12px; height: 12px; }
+  html.theme-royal #sync-note { background: #3b3596; border: 1px solid rgba(129,140,248,.4); }
   html.theme-royal #loading-overlay { background: rgba(11,10,36,.6); }
   html.theme-royal #loading-overlay .loading-panel { background: #252159; color: #fff; border: 1px solid rgba(67,56,202,.6); box-shadow: 0 18px 40px rgba(11,10,36,.55); }
   html.theme-royal #loading-overlay .spin { color: #a78bfa; }
@@ -284,6 +288,7 @@
 </head>
 <body class="bg-[#f3f7f8] font-sans text-ink antialiased">
 <div id="loading-overlay" tabindex="-1" hidden><div class="loading-panel" role="status"><span class="spin" aria-hidden="true"></span>Loading…</div></div>
+<div id="sync-note" role="status" hidden><span class="spin" aria-hidden="true"></span>Updating…</div>
 <div id="app"><div id="boot" style="padding:48px 16px;text-align:center;font:14px Arial,sans-serif">Loading…</div></div>
 <script>
   window.addEventListener('error', function (e) {
@@ -364,6 +369,11 @@ const Api = (() => {
       });
   }
   function call(fn, ...args) { return send(fn, args, false); }
+  /** Shows the loading overlay until a promise settles (waiting for an early receipt upload while saving). */
+  function wait(promise) {
+    pending++; showLoading(true);
+    return Promise.resolve(promise).finally(() => { if (--pending === 0) setTimeout(() => { if (pending === 0) showLoading(false); }, 0); });
+  }
   /** Background checks (the renewal badge): no loading overlay, so the page never freezes while they run. */
   function quiet(fn, ...args) { return send(fn, args, true); }
   const WRITES = new Set(['saveProduct', 'deleteProduct', 'uploadProductImage', 'adjustStock', 'createOrder', 'addPayment', 'extendPayment', 'modifyPayment', 'refundOverpayment', 'recordRefund', 'attachOrderReceipts', 'cancelOrder',
@@ -372,15 +382,27 @@ const Api = (() => {
   const READS = new Set(['getBootstrap', 'listOrders', 'getOrder', 'listProducts', 'getFinanceSummary', 'orderReceipt', 'receiptGallery', 'storeLogo',
     'myRenewals', 'getTerms', 'adminListUsers', 'adminPendingRenewals', 'adminPerformance', 'adminRenewals', 'adminExpenses', 'adminSubscriptionLog',
     'adminRenewalReceipt', 'showperformance']);
+  /* Receipt pictures uploaded before Save. They change no records, so they refresh nothing, but an expired store cannot send them. */
+  const UPLOADS = new Set(['uploadReceipt', 'discardReceiptUploads']);
   function authed(fn, ...args) { return authedSend(fn, args, false); }
-  /** authed() without the loading overlay: refreshing the start-up data in the background. */
-  function authedQuiet(fn, ...args) { return authedSend(fn, args, true); }
+  /** authed() without the loading overlay: refreshing data that is already on screen. A small "Updating…" note shows meanwhile. */
+  let syncing = 0;
+  function authedQuiet(fn, ...args) {
+    if (UPLOADS.has(fn)) return authedSend(fn, args, true);
+    const note = on => { syncing += on ? 1 : -1; const el = document.getElementById('sync-note'); if (el) el.hidden = !syncing; };
+    note(true);
+    return authedSend(fn, args, true).finally(() => note(false));
+  }
+  /** For screens: quiet when there is something to show already, with the overlay when there is not. */
+  function refresh(hasData, fn, ...args) { return (hasData ? authedQuiet : authed)(fn, ...args); }
   function authedSend(fn, args, silent) {
     if (WRITES.has(fn) && S.sub && S.sub.locked) { openRenewal(); return Promise.reject(err('Your subscription has ended, so your store is read-only. Renew your plan to make changes.', 'SUBSCRIPTION_EXPIRED')); }
     const token = Session.token;
-    if (!READS.has(fn)) BootCache.clear();
+    const changes = !READS.has(fn) && !UPLOADS.has(fn);
+    if (changes) BootCache.clear();
     return send(fn, [token, ...args], silent).then(result => {
       if (Session.token !== token) throw err('The active session changed.', 'SESSION_CHANGED');
+      if (changes) S.changes = (S.changes || 0) + 1;                       // a background read that started before this is out of date
       if (WRITES.has(fn)) { S.finAt = 0; S.ordersVersion = (S.ordersVersion || 0) + 1; S.ordersRead = null; }
       return result;
     }).catch(e => {
@@ -390,7 +412,7 @@ const Api = (() => {
       throw e;
     });
   }
-  return { call, quiet, authed, authedQuiet };
+  return { call, quiet, authed, authedQuiet, refresh, wait };
 })();
 
 /* The last start-up data (getBootstrap) of this browser tab, kept in sessionStorage for 12 hours. A reload then shows
@@ -661,6 +683,7 @@ function openModal({ title, body = '', footer = '', size = 'md', onClose, before
       const i = modalStack.indexOf(m);
       if (i < 0) return;
       const wasTop = i === modalStack.length - 1;
+      $$('[data-order-images]', wrap).forEach(input => EarlyUploads.drop(input));
       modalStack.splice(i, 1);
       wrap.remove();
       if (!modalStack.length && restoreModalScroll) document.body.classList.remove('overflow-hidden');
@@ -1513,13 +1536,64 @@ document.addEventListener('change', e => {
   if (!input.matches?.('[data-order-images]')) return;
   try { validateReceiptFiles(input); input.setCustomValidity(''); }
   catch (err) { input.setCustomValidity(err.message); input.reportValidity(); }
+  EarlyUploads.start(input);
 });
-async function saveWithReceipt(input, include, action, args, payload) {
-  const receipts = [];
-  if (include) {
-    for (const file of validateReceiptFiles(input)) receipts.push(await readReceipt({ files: [file] }));
+/* Receipt pictures go to the server as soon as they are chosen, so Save does not have to wait for Google Drive.
+ * Save then sends only their upload IDs. If an upload failed or ran out, the picture itself is sent with Save, as before. */
+const EarlyUploads = {
+  sets: new WeakMap(),                                                    // file input -> {token, files, jobs: [Promise<upload ID or ''>]}
+  note(input, text) {
+    let p = input.nextElementSibling;
+    if (!p || !p.hasAttribute('data-upload-note')) {
+      p = document.createElement('p'); p.className = 'mt-1 text-xs text-slate-600'; p.setAttribute('data-upload-note', ''); p.setAttribute('role', 'status');
+      input.after(p);
+    }
+    p.textContent = text;
+  },
+  start(input) {
+    this.drop(input);
+    let files = [];
+    try { files = validateReceiptFiles(input); } catch (e) {}
+    if (!files.length || !(S.publicCfg && S.publicCfg.earlyReceiptUploads) || (S.sub && S.sub.locked)) return this.note(input, '');
+    const jobs = files.map(file => readReceipt({ files: [file] }).then(data => Api.authedQuiet('uploadReceipt', data)).then(r => r.uploadId || '').catch(() => ''));
+    const set = { token: Session.token, files, jobs };
+    this.sets.set(input, set);
+    this.note(input, 'Uploading… You can keep filling in the form.');
+    Promise.all(jobs).then(ids => { if (this.sets.get(input) === set) this.note(input, ids.every(Boolean) ? 'Uploaded. Ready to save.' : 'Will be uploaded when you save.'); });
+  },
+  /** The early uploads of exactly these files, or null. */
+  of(input, files) {
+    const set = this.sets.get(input);
+    return set && set.token === Session.token && set.files.length === files.length && set.files.every((f, i) => f === files[i]) ? set : null;
+  },
+  /** Forgets the input's uploads and has the server trash the ones no order uses. */
+  drop(input) {
+    const set = this.sets.get(input); if (!set) return;
+    this.sets.delete(input);
+    Promise.all(set.jobs).then(ids => {
+      ids = ids.filter(Boolean);
+      if (ids.length && set.token === Session.token) Api.authedQuiet('discardReceiptUploads', ids).catch(() => {});
+    });
   }
-  return Api.authed(action, ...args, { ...payload, receipts });
+};
+async function saveWithReceipt(input, include, action, args, payload) {
+  const files = include ? validateReceiptFiles(input) : [], early = files.length ? EarlyUploads.of(input, files) : null;
+  const ids = early ? await Api.wait(Promise.all(early.jobs)) : [];
+  const send = async useIds => {
+    const receipts = [];
+    for (const [i, file] of files.entries()) receipts.push(useIds && ids[i] ? { uploadId: ids[i] } : await readReceipt({ files: [file] }));
+    return Api.authed(action, ...args, { ...payload, receipts });
+  };
+  let result;
+  try { result = await send(true); }
+  catch (e) {
+    if (e.code !== 'RECEIPT_UPLOAD' || !ids.some(Boolean)) throw e;       // refused before anything was saved: send the pictures themselves
+    EarlyUploads.drop(input);
+    result = await send(false);
+  }
+  if (early) EarlyUploads.sets.delete(input);                             // now on the order
+  else EarlyUploads.drop(input);                                          // chosen, but saved without a payment
+  return result;
 }
 function previewFirstImage(input, thumb) {
   input.onchange = () => {
@@ -1781,7 +1855,7 @@ function saveOrder(btn, output, modal) {
     }
     else toast(`Order ${res.order.invoiceNo} saved. Print it any time from Orders.`);
   }).catch(e => {
-    if (e.code === 'STOCK') Api.authed('listProducts').then(p => { S.products = p; renderPickList(); renderCart(); }).catch(() => {});
+    if (e.code === 'STOCK') Api.authedQuiet('listProducts').then(p => { S.products = p; renderPickList(); renderCart(); }).catch(() => {});
     showErr(e);
   }).finally(() => { S.savingOrder = false; $$(saveButtons).forEach(b => { b.disabled = false; }); }));
 }
@@ -2307,9 +2381,15 @@ function viewOrders(v) {
 function loadOrders() {
   if (S.ordersRead) return S.ordersRead;
   const token = Session.token, version = S.ordersVersion;
-  const pending = Api.authed('listOrders', { compact: true, slim: true }).then(rows => {
+  const pending = Api.refresh(!!S.orders, 'listOrders', { compact: true, slim: true }).then(rows => {
     if (Session.token !== token || version !== S.ordersVersion) return;
-    S.orders = unslimOrders(rows); S.ordersAt = Date.now(); renderOrderList();
+    const next = unslimOrders(rows), same = !!S.orders && JSON.stringify(next) === JSON.stringify(S.orders);
+    S.ordersAt = Date.now();
+    if (same) return;
+    S.orders = next;
+    const picking = document.activeElement;                              // an open status list is not redrawn under the user's finger
+    if (picking && picking.matches && picking.matches('#o-list select')) picking.addEventListener('blur', () => setTimeout(renderOrderList, 0), { once: true });
+    else renderOrderList();
   }).catch(e => {
     if (Session.token !== token) return;
     showErr(e);
@@ -2496,16 +2576,16 @@ function changeFulfillment(o, status, select, onSaved) {
 }
 
 function openOrder(orderId) {
-  const m = openModal({ title: 'Order', size: 'lg', body: '<div class="p-8 text-center text-sm text-slate-500">Loading…</div>' });
-  Api.authed('getOrder', orderId).then(b => drawOrder(m, b)).catch(e => { m.close(); showErr(e); });
+  const known = (S.orders || []).find(o => o.orderId === orderId), loading = text => `<div class="p-8 text-center text-sm text-slate-500">${text}</div>`;
+  const m = openModal({ title: known ? `Order ${known.invoiceNo}` : 'Order', size: 'lg',
+    body: known ? orderSummaryHTML(known) + loading('Loading items and payments…') : loading('Loading…') });
+  Api.refresh(!!known, 'getOrder', orderId).then(b => { if (m.el.isConnected) drawOrder(m, b); })
+    .catch(e => { if (m.el.isConnected) { m.close(); showErr(e); } });
 }
-function drawOrder(m, b) {
-  const o = b.order, methods = list(S.settings.paymentMethods || 'Cash, GCash, Bank Transfer, COD, Other');
-  const active = o.orderStatus !== 'Cancelled', open = active && o.balance > 0, pending = overpaymentPending(o);
-  $('.m-title', m.el).textContent = `Order ${o.invoiceNo}`;
-  m.body.innerHTML = `
-    <div class="mb-4 flex flex-wrap items-center gap-2">${payBadge(o)}<span class="break-all text-sm text-slate-500">${fmtOrderDate(o)} · ${h(o.orderId)}</span>
-      ${receiptCountOf(o) ? `<button type="button" class="btn btn-secondary btn-sm ml-auto" data-receipt-preview>${receiptButtonLabel(o)}</button>` : ''}</div>
+/** Top of the order window: status, miner and totals. The order list has all of it except the address, so it can show at once. */
+function orderSummaryHTML(o, button = '') {
+  return `<div class="mb-4 flex flex-wrap items-center gap-2">${payBadge(o)}<span class="break-all text-sm text-slate-500">${fmtOrderDate(o)} · ${h(o.orderId)}</span>
+      ${button}</div>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="rounded-lg bg-slate-50 p-3 text-sm">
         <div class="label">Miner</div><div class="font-semibold">${h(o.minerName)}</div>
@@ -2522,7 +2602,14 @@ function drawOrder(m, b) {
           || (o.overpaymentRefunded ? `<div class="flex justify-between gap-2"><span>Overpayment refunded</span><span>${money(o.overpaymentRefunded)}</span></div>` : '')}
         <div class="flex justify-between font-semibold ${o.balance > 0 ? 'text-rose-700' : 'text-emerald-700'}"><span>Balance</span><span>${money(o.balance)}</span></div>
       </div>
-    </div>
+    </div>`;
+}
+function drawOrder(m, b) {
+  const o = b.order, methods = list(S.settings.paymentMethods || 'Cash, GCash, Bank Transfer, COD, Other');
+  const active = o.orderStatus !== 'Cancelled', open = active && o.balance > 0, pending = overpaymentPending(o);
+  $('.m-title', m.el).textContent = `Order ${o.invoiceNo}`;
+  m.body.innerHTML = `
+    ${orderSummaryHTML(o, receiptCountOf(o) ? `<button type="button" class="btn btn-secondary btn-sm ml-auto" data-receipt-preview>${receiptButtonLabel(o)}</button>` : '')}
     ${pending ? `<div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
       <span class="font-semibold">${money(pending)} waiting for refund</span><button type="button" class="btn btn-secondary btn-sm" data-mark-refunded data-w>Mark as Refund</button></div>`
       : refundableOf(o) > 0 ? `<div class="mt-3 flex justify-end"><button type="button" class="btn btn-ghost btn-sm" data-mark-refunded data-w title="Record money you returned to the miner">Mark as Refund</button></div>` : ''}
@@ -2568,7 +2655,8 @@ function drawOrder(m, b) {
   const receipt = $('[data-receipt-preview]', m.el);
   if (receipt) receipt.onclick = () => previewReceipt(o.orderId, b);
   const eb = $('[data-edit]', m.el);
-  if (eb) eb.onclick = () => busy(eb, Api.authed('listProducts').then(p => { S.products = p; orderEditor(m, b); }).catch(showErr));
+  if (eb) eb.onclick = () => (S.products || []).length ? orderEditor(m, b)   // opens at once; it asks for the newest stock itself
+    : busy(eb, Api.authed('listProducts').then(p => { S.products = p; orderEditor(m, b); }).catch(showErr));
   const extend = $('[data-extend-payment]', m.el);
   if (extend) extend.onclick = () => paymentExtensionEditor(m, o);
   const refund = $('[data-mark-refunded]', m.el);
@@ -2607,7 +2695,7 @@ function refreshPaymentDetails(modal, bundle) {
   drawOrder(modal, bundle);
   refreshOrderRow(bundle.order);
   if (S.view === 'orders') loadOverdueAlert();
-  if (S.view === 'finance') loadFinance();
+  if (S.view === 'finance') loadFinance(true);
 }
 /* ---------- Refunds ---------- */
 const REFUND_TYPES = ['Partial Refund', 'Overpayment Refund', 'Full Refund'];
@@ -2884,11 +2972,23 @@ function orderEditor(parent, b) {
     busy(ev.currentTarget, saveWithReceipt($('#oe-receipt', body), canAttachReceipt(), 'editOrder', [o.orderId], payload).then(nb => {
       if (nb.products) S.products = nb.products; S.fin = null; m.close(); drawOrder(parent, nb); refreshOrderRow(nb.order); toast('Order updated');
     }).catch(e => {
-      if (e.code === 'STOCK') Api.authed('listProducts').then(p => { S.products = p; drawItems(); drawResults(); }).catch(() => {});
+      if (e.code === 'STOCK') Api.authedQuiet('listProducts').then(p => { S.products = p; drawItems(); drawResults(); }).catch(() => {});
       showErr(e);
     }).finally(() => { savingEdit = false; }));
   };
   drawItems(); drawTotals();
+  /* The newest stock, in the background: only the limits and labels change, so nothing typed is lost. Saving checks stock again on the server. */
+  const version = S.ordersVersion;
+  Api.authedQuiet('listProducts').then(p => {
+    if (version !== S.ordersVersion) return;
+    S.products = p;
+    if (!m.el.isConnected) return;
+    $$('[data-iq]', body).forEach(x => {
+      const item = ed.items[+x.dataset.iq], max = maxFor(item.sku);
+      x.max = max; $(`[data-stock-left="${x.dataset.iq}"]`, body).innerHTML = orderStockPreview(max, item.qty);
+    });
+    drawResults();
+  }).catch(() => {});
 }
 function refreshOrderRow(order) {
   if (!S.orders) return;
@@ -2921,7 +3021,7 @@ function deleteOrderFlow(parent, b) {
       S.orders = (S.orders || []).filter(order => order.orderId !== o.orderId);
       renderOrderList();
       if (S.view === 'orders') loadOverdueAlert();
-      Api.authed('listProducts').then(products => { S.products = products; renderLowStockAlert(); }).catch(showErr);
+      Api.authedQuiet('listProducts').then(products => { S.products = products; renderLowStockAlert(); }).catch(showErr);
       toast(result.deleted ? 'Order deleted' : 'Order was already removed');
     }).catch(showErr).finally(() => { m.deleting = false; }));
   };
@@ -3333,14 +3433,18 @@ function viewFinance(v) {
     changeRange(b.dataset.pre, from, to);
   });
   $('#f-add', v).onclick = () => expenseEditor(null);
-  if (S.fin && S.finKey === JSON.stringify([r.from, r.to]) && Date.now() - S.finAt < VIEW_TTL_MS) { renderFinance(); renderFundsPaymentChart(S.fin); }
-  else loadFinance();
+  if (S.fin && S.finKey === JSON.stringify([r.from, r.to]) && S.finAt) {
+    renderFinance(); renderFundsPaymentChart(S.fin);
+    if (Date.now() - S.finAt >= VIEW_TTL_MS) loadFinance(true);
+  } else loadFinance();
 }
-function loadFinance() {
-  const r = S.finRange, token = Session.token;
+/** quiet: figures for this period are already on screen, so they stay usable while the new ones load. */
+function loadFinance(quiet) {
+  const r = S.finRange, token = Session.token, changes = S.changes;
   const current = () => S.view === 'finance' && S.finRange === r && Session.token === token;
-  return Api.authed('getFinanceSummary', r.from, r.to).then(f => {
+  return Api.refresh(quiet === true, 'getFinanceSummary', r.from, r.to).then(f => {
     if (!current()) return;
+    if (changes !== S.changes) return loadFinance(true);                  // something was saved meanwhile
     S.fin = f; S.finKey = JSON.stringify([r.from, r.to]); S.finAt = Date.now(); renderFinance(); renderFundsPaymentChart(f);
   }).catch(e => {
     showErr(e);
@@ -3795,7 +3899,9 @@ function viewSettings(v) {
  * ADMIN DASHBOARD  (Stores, Plans, Settings)
  * ===================================================================== */
 function loadAdmin(quiet) {
-  return Api.authed('adminListUsers').then(r => {
+  const changes = S.changes;
+  return Api.refresh(!!S.admin && S.view !== 'adminSettings', 'adminListUsers').then(r => {
+    if (changes !== S.changes) return loadAdmin(quiet);                   // something was saved meanwhile
     S.admin = r;
     if (r.pendingRenewals !== undefined) setRenewalBadge(r.pendingRenewals);
     S.settings = Object.assign({}, S.settings, { currency: r.config.currency });
@@ -4007,9 +4113,10 @@ function viewRenewals(v) {
   loadRenewals();
 }
 function loadRenewals() {
-  const status = S.renew.status;
-  return Api.authed('adminRenewals', status).then(d => {
+  const status = S.renew.status, changes = S.changes;
+  return Api.refresh(!!S.renew.data, 'adminRenewals', status).then(d => {
     if (status !== S.renew.status) return;
+    if (changes !== S.changes) return loadRenewals();                     // something was saved meanwhile
     S.renew.data = d; setRenewalBadge(d.pending); renderRenewals();
   }).catch(e => { showErr(e); const b = $('#rq-body'); if (b && !S.renew.data) b.innerHTML = `<div class="p-8 text-center text-sm text-rose-600">${h(e.message)}</div>`; });
 }
@@ -4163,8 +4270,13 @@ function viewExpenses(v) {
 }
 function loadExpenses() {
   const X = S.exp, ask = { from: X.from, to: X.to, category: X.category }, key = JSON.stringify(ask);
+  const changes = S.changes;
   X.asked = key;
-  return Api.authed('adminExpenses', ask).then(d => { if (X.asked !== key) return; X.data = d; renderExpenses(); })
+  return Api.refresh(!!X.data && X.shown === key, 'adminExpenses', ask).then(d => {
+    if (X.asked !== key) return;
+    if (changes !== S.changes) return loadExpenses();                     // something was saved meanwhile
+    X.data = d; X.shown = key; renderExpenses();
+  })
     .catch(e => { showErr(e); const b = $('#ex-body'); if (b && !X.data) b.innerHTML = `<div class="p-8 text-center text-sm text-rose-600">${h(e.message)}</div>`; });
 }
 function renderExpenses() {
